@@ -8,7 +8,7 @@ public class PerfumeDAO
 {
     public boolean buscarproducto(Perfume perf) {
         String sql = "SELECT p.nom_prod "
-                + "FROM productos.vw_producto p "
+                + "FROM CATALOGO.VW_PRODUCTO p "
                 + "WHERE p.nom_prod = ? "
                 + "AND p.genero = ? "
                 + "AND p.cont_ml = ?";

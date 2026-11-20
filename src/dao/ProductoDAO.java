@@ -9,7 +9,7 @@ import javax.swing.table.DefaultTableModel;
 public class ProductoDAO 
 {
     private static final String BASE_SQL =
-            "SELECT * FROM catalogo.VW_PRODUCTO ";
+            "SELECT * FROM CATALOGO.VW_PRODUCTO ";
 
     public DefaultTableModel buscarProducto(String texto) {
 
@@ -123,16 +123,17 @@ public class ProductoDAO
   }
     private int insertarbase (Connection cn , Producto p) throws SQLException
    {
-        String sql = "INSERT INTO catalogo.PRODUCTO "
-                + "(num_serie, nom_prod, precio_unidad, stock_actual, cod_inventario) VALUES (?, ?, ?, ?, ?)";
+       String sql = "INSERT INTO CATALOGO.PRODUCTO "
+               + "(nom_prod, precio_unidad, stock_actual, estado, num_serie, cod_inventario) "
+               + "VALUES (?, ?, ?, ?, ?, ?)";
        try (PreparedStatement ps = cn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-           ps.setString(1, p.getNumSerie());
-           ps.setString(2, p.getNomProd());
-           ps.setDouble(3, p.getPrecioUnitario());
-           ps.setInt(4, p.getStockActual());
-           ps.setInt(5, p.getInventario().getCodInventario());
-           ps.executeUpdate();
-
+           ps.setString(1, p.getNomProd());
+            ps.setDouble(2, p.getPrecioUnitario());
+            ps.setInt(3, p.getStockActual());
+            ps.setString(4, p.getEstadoStock());
+            ps.setString(5, p.getNumSerie());
+            ps.setInt(6, p.getInventario().getCodInventario());
+            ps.executeUpdate();
            try (ResultSet rs = ps.getGeneratedKeys()) {
                rs.next();
                return rs.getInt(1);        
@@ -142,9 +143,9 @@ public class ProductoDAO
     private void insertarPerfume(Connection cn, int cod, Perfume p) throws SQLException {
         String sql = "INSERT INTO catalogo.PERFUME VALUES (?, ?, ?)";
         try (PreparedStatement ps = cn.prepareStatement(sql)) {
-            ps.setInt(1, cod);
-            ps.setString(2, p.getGenero());
-            ps.setInt(3, p.getContMl());
+            ps.setString(1, p.getGenero());
+            ps.setInt(2, p.getContMl());
+            ps.setInt(3, cod);
             ps.executeUpdate();
         }
     }
@@ -157,37 +158,35 @@ public class ProductoDAO
             ps.executeUpdate();
         }
     }
-    public Producto existefk (String texto)
+    public Producto existefk(String texto) 
     {
         if (texto == null || texto.trim().isEmpty()) {
-        return null;
+            return null;
         }
-
         String sql = BASE_SQL + " WHERE num_serie = ? OR nom_prod = ?";
-
         try (Connection cn = conexion.getConnection();
              PreparedStatement ps = cn.prepareStatement(sql)) {
-
             ps.setString(1, texto.trim());
             ps.setString(2, texto.trim());
-
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                     Producto p;
-                      if (rs.getString("genero") != null) {
-                          p = new Perfume();
-                      } else {
-                          p = new Accesorio();
-                      }
-                      p.setCodProducto(rs.getInt("cod_producto"));
-                      p.setNomProd(rs.getString("nom_prod"));
-                      p.setNumSerie(rs.getString("num_serie"));
-                      return p;
+                    Producto p;
+                    if (rs.getString("genero") != null) {
+                        p = new Perfume();
+                    } else {
+                        p = new Accesorio();
+                    }
+                    p.setCodProducto(rs.getInt("cod_producto"));
+                    p.setNomProd(rs.getString("nom_prod"));
+                    p.setNumSerie(rs.getString("num_serie"));
+                    p.setStockActual(rs.getInt("stock_actual"));
+                    p.setPrecioUnitario(rs.getDouble("precio_unidad"));
+                    return p;
                 }
             }
-
         } catch (SQLException x) {
-            JOptionPane.showMessageDialog(null, "Error al obtener producto: " + x.getMessage());
+            JOptionPane.showMessageDialog(null,
+                    "Error al obtener producto: " + x.getMessage());
         }
         return null;
     }

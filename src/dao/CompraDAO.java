@@ -131,7 +131,8 @@ public class CompraDAO
         private void insertarDetalle(Connection cn, int codCompra, compraproducto d) throws SQLException
         {
             String sql = "INSERT INTO COMPRAS.COMPRA_PRODUCTO "
-                       + "(cod_compra, cod_producto, precio_compra, cantidad) VALUES (?, ?, ?, ?)";
+                       + "(cod_compra, cod_producto, precio_compra, cantidad) "
+                    + "VALUES (?, ?, ?, ?)";
             try (PreparedStatement ps = cn.prepareStatement(sql))
             {
                 ps.setInt(1, codCompra);

@@ -1,18 +1,23 @@
 package Vista;
+import com.toedter.calendar.JDateChooser;
 import dao.ClienteDAO;
+import java.awt.Color;
 import modelo.Cliente;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.sql.SQLException;
 import javax.swing.JOptionPane;       
+import javax.swing.JTextField;
 import static javax.swing.SwingUtilities.getAncestorOfClass;
 public class PanelRegsitroClientes extends javax.swing.JPanel {
     private final ClienteDAO daocli = new ClienteDAO();
     public PanelRegsitroClientes() {
         initComponents();
+        fondoJdatechoser(txtFecNacCliente);
         btnGuardarCliente.setIcon(icono("/imagenes/finalizarcompra.png", 20));
         btnLimpiarCliente.setIcon(icono("/imagenes/Limpiar.png", 20));
         btnCerrarCliente.setIcon(icono("/imagenes/logout.png", 20));
+        
     }
     public javax.swing.ImageIcon icono(String ruta, int tam) {
         java.awt.Image img = new javax.swing.ImageIcon(getClass().getResource(ruta)).getImage();
@@ -154,6 +159,13 @@ public class PanelRegsitroClientes extends javax.swing.JPanel {
         add(jPanel1, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
+    private void fondoJdatechoser(JDateChooser jd)
+    {
+        JTextField campo = (JTextField) jd.getDateEditor().getUiComponent();
+        campo.setBackground(Color.WHITE);
+        campo.setForeground(Color.red );
+        campo.setCaretColor(Color.BLACK);
+    }
     private void btnCerrarClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarClienteActionPerformed
          int x = JOptionPane.showConfirmDialog(this, "¿Seguro que desea cerrar?", "CERRAR",
                 JOptionPane.YES_NO_OPTION);

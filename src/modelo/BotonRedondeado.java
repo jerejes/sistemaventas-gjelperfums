@@ -17,7 +17,7 @@ public class BotonRedondeado extends JButton{
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
         // fondo normal: el color del menú
-        g2.setColor(new Color(31, 42, 55));
+        g2.setColor(Color.black);
         g2.fillRect(0, 0, getWidth(), getHeight());
 
         // al pasar el mouse: rosa redondeado

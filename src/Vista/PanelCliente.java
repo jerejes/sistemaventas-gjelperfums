@@ -1,7 +1,8 @@
 package Vista;
 
 import dao.ClienteDAO;
-import render.EstiloTabla;
+import javax.swing.JOptionPane;
+import render.Estilo;
 
 public class PanelCliente extends javax.swing.JPanel {
     public final ClienteDAO daocli = new ClienteDAO();
@@ -26,7 +27,7 @@ public class PanelCliente extends javax.swing.JPanel {
     public void actualizarTabla() {
         txtbuscarcliente.setText("");
         tblmostrarclientes.setModel(daocli.buscarCliente(""));
-        EstiloTabla.aplicar(tblmostrarclientes);
+        Estilo.aplicar(tblmostrarclientes);
     }
 
 
@@ -110,6 +111,7 @@ public class PanelCliente extends javax.swing.JPanel {
         btnmodificar.setFont(new java.awt.Font("Segoe UI Symbol", 1, 14)); // NOI18N
         btnmodificar.setForeground(new java.awt.Color(255, 255, 255));
         btnmodificar.setText("Modificar");
+        btnmodificar.addActionListener(this::btnmodificarActionPerformed);
 
         btnagregar.setBackground(new java.awt.Color(0, 102, 102));
         btnagregar.setFont(new java.awt.Font("Segoe UI Symbol", 1, 14)); // NOI18N
@@ -171,17 +173,37 @@ public class PanelCliente extends javax.swing.JPanel {
         add(jPanel3, java.awt.BorderLayout.LINE_START);
         add(panelRegsitroClientes2, java.awt.BorderLayout.LINE_END);
     }// </editor-fold>//GEN-END:initComponents
-
-    private void btnagregarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnagregarActionPerformed
+    
+    private void mostrarpanelregistrocliente()
+    {
         panelRegsitroClientes2.setVisible(true);
         btnEliminarCliente.setVisible(false);
         btnmodificar.setVisible(false);
-        btnagregar.setVisible(false);
+        btnagregar.setVisible(false);  
+    }
+    
+    private void btnagregarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnagregarActionPerformed
+        mostrarpanelregistrocliente();
     }//GEN-LAST:event_btnagregarActionPerformed
 
     private void btnbuscarClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnbuscarClienteActionPerformed
         tblmostrarclientes.setModel(daocli.buscarCliente(txtbuscarcliente.getText()));
     }//GEN-LAST:event_btnbuscarClienteActionPerformed
+
+    private void btnmodificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnmodificarActionPerformed
+        if (tblmostrarclientes.getSelectedRow() == -1) {
+            JOptionPane.showMessageDialog(this, "Primero seleccione una fila de la tabla");
+            return;
+        }
+        int i = JOptionPane.showConfirmDialog(this,"Seguro que desea modificar¡"
+        ,"Modificar",JOptionPane.YES_NO_OPTION);
+        if(i==JOptionPane.YES_OPTION)
+        {
+           mostrarpanelregistrocliente();
+           
+        }
+        
+    }//GEN-LAST:event_btnmodificarActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnEliminarCliente;

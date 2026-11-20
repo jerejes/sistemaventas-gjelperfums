@@ -11,7 +11,7 @@ import modelo.Accesorio;
 public class AccesorioDAO {
     public boolean buscarproducto(Accesorio asc) {
         String sql = "SELECT p.nom_prod "
-                + "FROM productos.vw_producto p "
+                + "FROM CATALOGO.VW_PRODUCTO p "
                 + "WHERE p.nom_prod = ? "
                 + "AND p.material = ? "
                 + "AND p.tipo_accesorio = ?";

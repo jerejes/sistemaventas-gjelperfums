@@ -1,7 +1,7 @@
 package Vista;
 
 import dao.CompraDAO;
-import render.EstiloTabla;
+import render.Estilo;
 
 public class PanelCompra extends javax.swing.JPanel {
     private static final CompraDAO comdao = new CompraDAO();
@@ -152,7 +152,7 @@ public class PanelCompra extends javax.swing.JPanel {
         {
         txtbuscarcompra.setText("");
         tblgestioncompras.setModel(comdao.comprasrealizadas(""));
-        EstiloTabla.aplicar(tblgestioncompras);
+        Estilo.aplicar(tblgestioncompras);
          }
     public  javax.swing.ImageIcon icono(String ruta, int tam) 
     {

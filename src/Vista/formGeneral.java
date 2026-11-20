@@ -146,10 +146,10 @@ private boolean menuAbierto = true; // true = menú abierto, false = menú cerra
         jPanel6.setBackground(new java.awt.Color(255, 0, 102));
         jPanel6.setLayout(new java.awt.BorderLayout());
 
-        jPanel7.setBackground(new java.awt.Color(31, 42, 55));
+        jPanel7.setBackground(new java.awt.Color(0, 0, 0));
         jPanel6.add(jPanel7, java.awt.BorderLayout.LINE_START);
 
-        jPanel8.setBackground(new java.awt.Color(31, 42, 55));
+        jPanel8.setBackground(new java.awt.Color(0, 0, 0));
         jPanel8.setLayout(new java.awt.BorderLayout());
         jPanel8.add(jPanel10, java.awt.BorderLayout.PAGE_START);
 
@@ -157,7 +157,7 @@ private boolean menuAbierto = true; // true = menú abierto, false = menú cerra
 
         jPanel9.setLayout(new java.awt.BorderLayout());
 
-        jPanel12.setBackground(new java.awt.Color(31, 42, 55));
+        jPanel12.setBackground(new java.awt.Color(0, 0, 0));
         jPanel12.setPreferredSize(new java.awt.Dimension(200, 100));
         jPanel9.add(jPanel12, java.awt.BorderLayout.PAGE_START);
 
@@ -251,7 +251,7 @@ private boolean menuAbierto = true; // true = menú abierto, false = menú cerra
         jPanel3.setBackground(new java.awt.Color(255, 255, 255));
         jPanel3.setLayout(new java.awt.BorderLayout());
 
-        jPanel5.setBackground(new java.awt.Color(31, 42, 55));
+        jPanel5.setBackground(new java.awt.Color(51, 51, 51));
         jPanel5.setPreferredSize(new java.awt.Dimension(100, 30));
         jPanel5.setLayout(new java.awt.BorderLayout());
 
@@ -263,7 +263,7 @@ private boolean menuAbierto = true; // true = menú abierto, false = menú cerra
         btndesplegarMenu.addActionListener(this::btndesplegarMenuActionPerformed);
         jPanel5.add(btndesplegarMenu, java.awt.BorderLayout.LINE_START);
 
-        lblhora.setFont(new java.awt.Font("Verdana Pro Cond Black", 1, 18)); // NOI18N
+        lblhora.setFont(new java.awt.Font("Verdana Pro Cond Semibold", 0, 18)); // NOI18N
         lblhora.setForeground(new java.awt.Color(255, 255, 255));
         lblhora.setPreferredSize(new java.awt.Dimension(120, 23));
         jPanel5.add(lblhora, java.awt.BorderLayout.LINE_END);

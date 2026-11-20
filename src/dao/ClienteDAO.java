@@ -8,9 +8,42 @@ import java.sql.Statement;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import modelo.Cliente;
-import modelo.Proveedor;
 
 public class ClienteDAO {
+    public Cliente existefk(String texto) {
+        if (texto == null || texto.trim().isEmpty()) {
+            return null;
+        }
+        String sql = "SELECT cod_cliente, num_serie, dni, correo, nombre, "
+                + "apellido, telefono, direccion, fecha_nac, estado "
+                + "FROM VENTAS.CLIENTE "
+                + "WHERE num_serie = ? OR dni = ?";
+        try (Connection cn = conexion.getConnection(); PreparedStatement ps = cn.prepareStatement(sql)) {
+            ps.setString(1, texto.trim());
+            ps.setString(2, texto.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    Cliente cli = new Cliente(
+                            rs.getInt("cod_cliente"),
+                            rs.getString("dni"),
+                            rs.getString("correo"),
+                            rs.getString("nombre"),
+                            rs.getString("apellido"),
+                            rs.getString("telefono"),
+                            rs.getString("direccion"),
+                            rs.getDate("fecha_nac").toLocalDate(),
+                            rs.getString("num_serie"),
+                            rs.getString("estado")
+                    );
+                    return cli;
+                }
+            }
+        } catch (SQLException x) {
+            JOptionPane.showMessageDialog(null,
+                    "Error al obtener cliente: " + x.getMessage());
+        }
+        return null;
+    }
     private String siguienteSerie(Connection cn) throws SQLException {
         try (Statement st = cn.createStatement();
             ResultSet rs = st.executeQuery("SELECT COUNT(*) + 1 FROM VENTAS.CLIENTE")) {

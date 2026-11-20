@@ -227,6 +227,7 @@ public class PanelRegistroProductos extends javax.swing.JPanel {
                     try {
                         String genero = cmbgenero.getSelectedItem().toString();
                         pro = new Perfume(txtNombreProd.getText(), precio, inv, genero, ml);
+                        pro.setEstadoStock("ACTIVO");
                         Perfume perf = (Perfume) pro;
                         if (daoper.buscarproducto(perf)) 
                         {
@@ -257,6 +258,7 @@ public class PanelRegistroProductos extends javax.swing.JPanel {
                 }
                 pro = new Accesorio(txtNombreProd.getText(), precio, inv, txttipoac.getText(),
                         txtmaterial.getText());
+                pro.setEstadoStock("ACTIVO");
                 Accesorio asc = (Accesorio) pro;
                     if (daoasc.buscarproducto(asc)) 
                     {

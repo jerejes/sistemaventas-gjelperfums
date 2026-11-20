@@ -5,6 +5,7 @@ public class Perfume extends Producto
     private int contMl;
     public Perfume() {
     }
+    
     // completo: para leer de la base de datos
     public Perfume(int codProducto, String numSerie, String nomProd, double precio,
             int stock, Inventario inventario, String genero, int contMl) {

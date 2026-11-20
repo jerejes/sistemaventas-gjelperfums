@@ -9,7 +9,7 @@ import javax.swing.JOptionPane;
 public class InventarioDAO {
     
     public Inventario obtener() {
-        String sql = "SELECT cod_inventario, nombre FROM productos.INVENTARIO";
+        String sql = "SELECT cod_inventario, nombre FROM INVENTARIO.INVENTARIO";
         try (Connection cn = conexion.getConnection();
                 Statement st = cn.createStatement();
                 ResultSet rs = st.executeQuery(sql)) {

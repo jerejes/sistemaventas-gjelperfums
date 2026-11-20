@@ -3,7 +3,7 @@ import dao.EmpleadoDao;
 import java.awt.Color;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
-import render.EstiloTabla;
+import render.Estilo;
 
 public class PanelEmpledos extends javax.swing.JPanel {
     public final EmpleadoDao empdao= new EmpleadoDao();
@@ -31,7 +31,7 @@ public class PanelEmpledos extends javax.swing.JPanel {
     public void actualizarTabla() {
         txtbuscar.setText("");
         tblmostrarempleados.setModel(empdao.buscarEmpleado(""));
-        EstiloTabla.aplicar(tblmostrarempleados);
+        Estilo.aplicar(tblmostrarempleados);
     }
 
 

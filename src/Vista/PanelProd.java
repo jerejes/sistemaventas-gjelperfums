@@ -3,7 +3,7 @@ package Vista;
 import dao.ProductoDAO;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
-import render.EstiloTabla;
+import render.Estilo;
 
 public class PanelProd extends javax.swing.JPanel {
     private final ProductoDAO dao = new ProductoDAO();
@@ -29,7 +29,7 @@ public class PanelProd extends javax.swing.JPanel {
     public void actualizarTabla() {
         txtbuscarprod.setText("");
         tblProductos.setModel(dao.buscarProducto(""));
-        EstiloTabla.aplicar(tblProductos);
+        Estilo.aplicar(tblProductos);
     }
     private javax.swing.ImageIcon icono(String ruta, int tam) {
         java.awt.Image img = new javax.swing.ImageIcon(getClass().getResource(ruta)).getImage();

@@ -1,51 +1,46 @@
 package modelo;
 import java.time.LocalDate;
-import java.util.ArrayList;
 public class Factura {
-    private  int codfactura;
-    private LocalDate fechafactura;
-    private Cliente cliente ;
-    private Empleado empleado ;
-    private ArrayList < FacturaProducto> listdetalleprod = new ArrayList<>(); 
-   
-    public Factura() {
+    private int codVenta;
+    private LocalDate fechaVenta;
+    private String tipoPag;
+    private String estado;
+    private Venta factura ;
+
+    public Factura() {}
+    public Factura(int codVenta, LocalDate fechaVenta, String tipoPag, Venta factura) {
+        this.codVenta = codVenta;
+        this.fechaVenta = fechaVenta;
+        this.tipoPag = tipoPag;
+        this.factura = factura;
     }
-    public Factura(int codfactura, LocalDate fechafactura, Cliente cliente, Empleado empleado) {
-        this.codfactura = codfactura;
-        this.fechafactura = fechafactura;
-        this.cliente = cliente;
-        this.empleado = empleado;
+    public Factura(LocalDate fechaVenta, String tipoPag, Venta factura) {
+        this.fechaVenta = fechaVenta;
+        this.tipoPag = tipoPag;
+        this.factura = factura;
     }
-    public Factura(LocalDate fechafactura, Cliente cliente, Empleado empleado) {
-        this.fechafactura = fechafactura;
-        this.cliente = cliente;
-        this.empleado = empleado;
+    public int getCodVenta() {
+        return codVenta;
     }
-    public int getCodfactura() {return codfactura;}
-    public void setCodfactura(int codfactura) {this.codfactura = codfactura;}
-  
-    public LocalDate getFechafactura() {return fechafactura; }
-    public void setFechafactura(LocalDate fechafactura) { this.fechafactura = fechafactura;}
-    
-    public Cliente getCliente() {return cliente;}
-    public void setCliente(Cliente cliente) { this.cliente = cliente; }
-  
-    public Empleado getEmpleado() { return empleado;}
-    public void setEmpleado(Empleado empleado) {this.empleado = empleado;}
-   
-    public ArrayList<FacturaProducto> getFacturaProd() {return listdetalleprod; }
-    
-    public void  agregarProducto (FacturaProducto nuevo)
-    {
-        for (FacturaProducto factprod :  listdetalleprod )
-        {
-            if (factprod.getProducto() == nuevo.getProducto())
-            {
-                factprod.setCantidad(nuevo.getCantidad()+factprod.getCantidad());
-                return;
-            }
-        }
-        nuevo.setFactura(this);
-        listdetalleprod.add(nuevo);
+    public void setCodVenta(int codVenta) {
+        this.codVenta = codVenta;
+    }
+    public LocalDate getFechaVenta() {
+        return fechaVenta;
+    }
+    public void setFechaVenta(LocalDate fechaVenta) {
+        this.fechaVenta = fechaVenta;
+    }
+    public String getTipoPag() {
+        return tipoPag;
+    }
+    public void setTipoPag(String tipoPag) {
+        this.tipoPag = tipoPag;
+    }
+    public Venta getFactura() {
+        return factura;
+    }
+    public void setFactura(Venta factura) {
+        this.factura = factura;
     }
 }

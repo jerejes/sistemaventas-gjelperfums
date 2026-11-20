@@ -1,19 +1,23 @@
 package Vista;
+import com.toedter.calendar.JDateChooser;
 import dao.CompraDAO;
 import dao.ProductoDAO;
 import dao.ProveedorDAO;
+import java.awt.Color;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import javax.swing.JOptionPane;
+import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
+import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 import modelo.Compra;
 import modelo.Producto;
 import modelo.Proveedor;
 import modelo.compraproducto;
-import render.EstiloTabla;
+import render.Estilo;
 public class panelRegistroCompra extends modelo.JdialogRedondeado {
-    private Compra comp = new Compra();
+    private Compra compra = new Compra();
     private static final CompraDAO daocomp = new CompraDAO();
     public static final ProveedorDAO prov = new ProveedorDAO();
     public static final ProductoDAO prod = new ProductoDAO();
@@ -22,6 +26,7 @@ public class panelRegistroCompra extends modelo.JdialogRedondeado {
     {
         super(parent, modal);
         initComponents();
+        Estilo.fondoJdatechose(txtfechacom);
         String [] titulos = {"N°serie","Nombre","Tipo","Precio","Cantidad","Sub Total"};
         modelotabla = new DefaultTableModel(null,titulos);
         actualizarTabla(modelotabla);
@@ -34,6 +39,7 @@ public class panelRegistroCompra extends modelo.JdialogRedondeado {
         btnfinalizarcompra.setIcon(icono("/imagenes/finalizarcompra.png", 20));
         btnsalir.setIcon(icono("/imagenes/square-x (1).png", 30));
     }
+            
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
@@ -106,7 +112,7 @@ public class panelRegistroCompra extends modelo.JdialogRedondeado {
 
         btnsalir.setBackground(new java.awt.Color(255, 51, 51));
         btnsalir.addActionListener(this::btnsalirActionPerformed);
-        jPanel2.add(btnsalir, new org.netbeans.lib.awtextra.AbsoluteConstraints(590, 0, 30, 30));
+        jPanel2.add(btnsalir, new org.netbeans.lib.awtextra.AbsoluteConstraints(580, 0, 40, 40));
 
         jTabbedPane1.setForeground(new java.awt.Color(255, 255, 255));
         jTabbedPane1.setFont(new java.awt.Font("Verdana Pro Cond Semibold", 1, 13)); // NOI18N
@@ -202,7 +208,7 @@ public class panelRegistroCompra extends modelo.JdialogRedondeado {
     public void actualizarTabla(DefaultTableModel modelo)
     {
         tblmostrarcompras.setModel(modelo);
-        EstiloTabla.aplicar(tblmostrarcompras);
+        Estilo.aplicar(tblmostrarcompras);
     }
     private void btnsalirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnsalirActionPerformed
         int r = JOptionPane.showConfirmDialog(this,"¿Cerrar sin guardar la compra?", 
@@ -212,7 +218,8 @@ public class panelRegistroCompra extends modelo.JdialogRedondeado {
         }
     }//GEN-LAST:event_btnsalirActionPerformed
     private void btnEliminarProductoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarProductoActionPerformed
-        if (comp.getListaDetalleCompra().size() == 0)
+        
+        if (compra.getListaDetalleCompra().size() == 0)
         {
             JOptionPane.showMessageDialog(this, "Lista vacia","Error al Eliminar"
             ,JOptionPane.WARNING_MESSAGE);
@@ -227,14 +234,18 @@ public class panelRegistroCompra extends modelo.JdialogRedondeado {
         }
         else
         {
-        compraproducto detalle = comp.getListaDetalleCompra().get(fila);
-        comp.eliminar(detalle);
-        actualizarTabla(comp.mostrar());
+        compraproducto detalle = compra.getListaDetalleCompra().get(fila);
+        
+        compra.eliminar(detalle);
+        
+        actualizarTabla(compra.mostrar());
         }
     }//GEN-LAST:event_btnEliminarProductoActionPerformed
     private void btnagregarProductoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnagregarProductoActionPerformed
+        
         String producto = txtproducto.getText().trim();
         String precioTexto = txtpreciocomp.getText().trim();
+        int cantidad = (int) spncant.getValue();
 
         if (producto.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Ingrese el nombre del producto");
@@ -250,39 +261,41 @@ public class panelRegistroCompra extends modelo.JdialogRedondeado {
 
         double precioCompra;
 
-        try {
+        try 
+        {
+            
             precioCompra = Double.parseDouble(precioTexto);
 
-            if (precioCompra <= 0) {
+            if (precioCompra <= 0) 
+            {
                 JOptionPane.showMessageDialog(this, "El precio debe ser mayor que cero");
                 txtpreciocomp.requestFocus();
                 return;
             }
 
-        } catch (NumberFormatException e) {
+        } 
+        catch (NumberFormatException e) 
+        {
             JOptionPane.showMessageDialog(this, "Ingrese un precio válido");
             txtpreciocomp.requestFocus();
             return;
         }
-
-        int cantidad = (int) spncant.getValue();
-
-        if (cantidad <= 0) {
-            JOptionPane.showMessageDialog(this, "La cantidad debe ser mayor que cero");
-            spncant.requestFocus();
-            return;
-        }
-
+        
         Producto pro = prod.existefk(producto);
 
-        if (pro == null) {
+        if (pro == null) 
+        {
             JOptionPane.showMessageDialog(this, "El producto " + producto + " no existe");
             txtproducto.requestFocus();
             return;
         }
+        
         compraproducto detalle = new compraproducto(pro, precioCompra, cantidad);
-        boolean agregado = comp.agregar(detalle);
-        if (!agregado) {
+        
+        boolean agregado = compra.agregar(detalle);
+        
+        if (!agregado) 
+        {
             JOptionPane.showMessageDialog(this,
                     "Este producto ya está agregado con otro precio de compra.",
                     "Precio diferente",
@@ -290,7 +303,8 @@ public class panelRegistroCompra extends modelo.JdialogRedondeado {
             txtpreciocomp.requestFocus();
             return;
         }
-        actualizarTabla(comp.mostrar());
+        
+        actualizarTabla(compra.mostrar());
     }//GEN-LAST:event_btnagregarProductoActionPerformed
     private void btnlimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnlimpiarActionPerformed
         limpiar();
@@ -303,7 +317,8 @@ public class panelRegistroCompra extends modelo.JdialogRedondeado {
         txtproducto.requestFocus();    
     }
     private void btnfinalizarcompraActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnfinalizarcompraActionPerformed
-        if (comp.getListaDetalleCompra().isEmpty()) {
+        
+        if (compra.getListaDetalleCompra().size() == 0) {
             JOptionPane.showMessageDialog(this, "Agregue al menos un producto");
             return;
         }
@@ -325,22 +340,26 @@ public class panelRegistroCompra extends modelo.JdialogRedondeado {
             txtfechacom.requestFocus();
             return;
         }
+        
         int finalizar = JOptionPane.showConfirmDialog(this, "¿Seguro que desea finalizar la compra?",
             "Finalizar",JOptionPane.YES_NO_OPTION);
+       
         if (finalizar == JOptionPane.YES_OPTION) {
             Proveedor proveedor = (Proveedor) cmbproveedor.getSelectedItem();
             String tipoPago = cmbpago.getSelectedItem().toString();
             LocalDate fechaCompra = txtfechacom.getDate().toInstant()
                     .atZone(ZoneId.systemDefault())
                     .toLocalDate();
-            comp.setProveedor(proveedor);
-            comp.setTipoPago(tipoPago);
-            comp.setFechaCompra(fechaCompra);
-            comp.setEstadoCompra("COMPLETADO");
+           
+            compra.setProveedor(proveedor);
+            compra.setTipoPago(tipoPago);
+            compra.setFechaCompra(fechaCompra);
+            compra.setEstadoCompra("COMPLETADO");
             
-            boolean registrado = daocomp.insertarCompra(comp);
+            boolean registrado = daocomp.insertarCompra(compra);
             if (registrado) {
                 JOptionPane.showMessageDialog(this,"Compra registrada correctamente");
+                PanelCompra panel = (PanelCompra) SwingUtilities.getAncestorOfClass(PanelCompra.class, this);
                 dispose();
             } 
             else 
@@ -350,11 +369,11 @@ public class panelRegistroCompra extends modelo.JdialogRedondeado {
             }
         }
     }//GEN-LAST:event_btnfinalizarcompraActionPerformed
-    public javax.swing.ImageIcon icono(String ruta, int tam) {
+    public javax.swing.ImageIcon icono(String ruta, int tam) 
+    {
         java.awt.Image img = new javax.swing.ImageIcon(getClass().getResource(ruta)).getImage();
         return new javax.swing.ImageIcon(img.getScaledInstance(tam, tam, java.awt.Image.SCALE_SMOOTH));
     }
-
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnEliminarProducto;
     private javax.swing.JButton btnagregarProducto;
@@ -383,3 +402,4 @@ public class panelRegistroCompra extends modelo.JdialogRedondeado {
     private javax.swing.JTextField txtproducto;
     // End of variables declaration//GEN-END:variables
 }
+

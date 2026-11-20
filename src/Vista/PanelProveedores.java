@@ -4,7 +4,7 @@ import dao.ProveedorDAO;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import javax.swing.table.DefaultTableModel;
-import render.EstiloTabla;
+import render.Estilo;
 
 public class PanelProveedores extends javax.swing.JPanel {
     public final ProveedorDAO daoprov = new ProveedorDAO();
@@ -30,7 +30,7 @@ public class PanelProveedores extends javax.swing.JPanel {
     public void actualizarTabla() {
         txtbuscar.setText("");
         tblmostrardatosprov.setModel(daoprov.buscarProveedor(""));
-        EstiloTabla.aplicar(tblmostrardatosprov);
+        Estilo.aplicar(tblmostrardatosprov);
     }
     
     private javax.swing.ImageIcon icono(String ruta, int tam) {

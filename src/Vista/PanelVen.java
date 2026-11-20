@@ -1,13 +1,25 @@
 package Vista;
+
+import dao.VentaDAO;
+import render.Estilo;
+
 public class PanelVen extends javax.swing.JPanel {
+   public static final VentaDAO ventdao = new VentaDAO();
     public PanelVen() {
         initComponents();
+        actualizarTabla();
         btnbuscar.setIcon(icono("/imagenes/search.png", 20));
         btndetalle.setIcon(icono("/imagenes/detalle.png", 20));
         btnagregar.setIcon(icono("/imagenes/plus.png", 20));
         btnanular.setIcon(icono("/imagenes/anular.png", 20));
 
     }
+    public void actualizarTabla() {
+        txtbuscarventa.setText("");
+        tblmostrarventas.setModel(ventdao.buscarVenta(""));
+        Estilo.aplicar(tblmostrarventas);
+    }
+
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
@@ -21,12 +33,12 @@ public class PanelVen extends javax.swing.JPanel {
         jLabel3 = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        txtbuscarventa = new javax.swing.JTextField();
         jPanel6 = new javax.swing.JPanel();
         jPanel2 = new javax.swing.JPanel();
         btnanular = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        tblmostrarventas = new javax.swing.JTable();
         jPanel5 = new javax.swing.JPanel();
 
         setLayout(new java.awt.BorderLayout());
@@ -47,6 +59,7 @@ public class PanelVen extends javax.swing.JPanel {
         btnbuscar.setFont(new java.awt.Font("Segoe UI Symbol", 1, 14)); // NOI18N
         btnbuscar.setForeground(new java.awt.Color(255, 255, 255));
         btnbuscar.setText("Buscar ");
+        btnbuscar.addActionListener(this::btnbuscarActionPerformed);
 
         btndetalle.setBackground(new java.awt.Color(0, 0, 204));
         btndetalle.setFont(new java.awt.Font("Segoe UI Symbol", 1, 14)); // NOI18N
@@ -108,8 +121,8 @@ public class PanelVen extends javax.swing.JPanel {
         jLabel2.setText(" Buscar");
         jPanel4.add(jLabel2, java.awt.BorderLayout.PAGE_START);
 
-        jTextField1.setPreferredSize(new java.awt.Dimension(50, 50));
-        jPanel4.add(jTextField1, java.awt.BorderLayout.CENTER);
+        txtbuscarventa.setPreferredSize(new java.awt.Dimension(50, 50));
+        jPanel4.add(txtbuscarventa, java.awt.BorderLayout.CENTER);
 
         jPanel6.setBackground(new java.awt.Color(255, 255, 255));
         jPanel6.setPreferredSize(new java.awt.Dimension(6, 10));
@@ -143,7 +156,7 @@ public class PanelVen extends javax.swing.JPanel {
 
         add(jPanel2, java.awt.BorderLayout.PAGE_END);
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        tblmostrarventas.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -154,7 +167,7 @@ public class PanelVen extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane1.setViewportView(jTable1);
+        jScrollPane1.setViewportView(tblmostrarventas);
 
         add(jScrollPane1, java.awt.BorderLayout.CENTER);
 
@@ -182,10 +195,14 @@ public class PanelVen extends javax.swing.JPanel {
     private void btnagregarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnagregarActionPerformed
         java.awt.Frame parent = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
         JdialogRegistroVenta x = new JdialogRegistroVenta(parent, true);
-        x.setSize(620, 720);
+        x.setSize(690, 900);
         x.setLocationRelativeTo(this);
         x.setVisible(true);
     }//GEN-LAST:event_btnagregarActionPerformed
+
+    private void btnbuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnbuscarActionPerformed
+        tblmostrarventas.setModel(ventdao.buscarVenta(txtbuscarventa.getText()));
+    }//GEN-LAST:event_btnbuscarActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -204,7 +221,7 @@ public class PanelVen extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel6;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
-    private javax.swing.JTextField jTextField1;
+    private javax.swing.JTable tblmostrarventas;
+    private javax.swing.JTextField txtbuscarventa;
     // End of variables declaration//GEN-END:variables
 }

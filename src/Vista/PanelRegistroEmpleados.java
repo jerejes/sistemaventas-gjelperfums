@@ -1,8 +1,11 @@
 package Vista;
+import com.toedter.calendar.JDateChooser;
 import java.beans.Beans;
 import dao.EmpleadoDao;
+import java.awt.Color;
 import javax.swing.JOptionPane;
 import java.time.*;
+import javax.swing.JTextField;
 import static javax.swing.SwingUtilities.getAncestorOfClass;
 import modelo.Empleado;
 
@@ -10,7 +13,9 @@ public class PanelRegistroEmpleados extends javax.swing.JPanel {
     private final EmpleadoDao dao = new EmpleadoDao();
     
     public PanelRegistroEmpleados() {
-        initComponents();
+     initComponents();
+     fondoJdatechoser(txtFecNac);
+     fondoJdatechoser(txtFecingreso);
      btnguardaremp.setIcon(icono("/imagenes/finalizarcompra.png", 20));
      btnLimpiaremp.setIcon(icono("/imagenes/Limpiar.png", 20));
 
@@ -26,7 +31,13 @@ public class PanelRegistroEmpleados extends javax.swing.JPanel {
     actualizarSupervisor();
     btnLimpiaremp.addActionListener(e -> limpiar());
     }
-
+    private void fondoJdatechoser(JDateChooser jd)
+    {
+        JTextField campo = (JTextField) jd.getDateEditor().getUiComponent();
+        campo.setBackground(Color.WHITE);
+        campo.setForeground(Color.BLACK);
+        campo.setCaretColor(Color.BLACK);
+    }
     private void limpiar() {
         txtDni.setText("");
         txttelf.setText("");

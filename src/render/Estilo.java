@@ -1,16 +1,20 @@
-
 package render;
-import java.awt.Color;
-import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
 import javax.swing.BorderFactory;
+import javax.swing.JSpinner;
 import javax.swing.JTable;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
-import javax.swing.table.TableColumn;
-public class EstiloTabla {
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Container;
+import javax.swing.JTextField;
+import javax.swing.JSpinner;
+import com.toedter.calendar.JDateChooser;
+
+public class Estilo {
 private static final Color PAR = Color.WHITE;
 private static final Color IMPAR = new Color(245, 246, 250);
 private static final Color SELECCION = new Color(219, 232, 255);
@@ -83,6 +87,37 @@ public static void aplicar(JTable tabla) {
             return this;
         }
     });
-}
+    }
+
+    public static void fondoJdatechose(JDateChooser jd)
+    {
+        
+    
+
+        JTextField campo = (JTextField) jd.getDateEditor().getUiComponent();
+
+        campo.setBackground(Color.WHITE);
+        campo.setForeground(Color.BLACK);
+        campo.setCaretColor(Color.BLACK);
+
+        cambiarColor(jd.getJCalendar().getYearChooser());
+    }
+
+    private static void cambiarColor(Container contenedor) {
+
+        for (Component c : contenedor.getComponents()) {
+
+            if (c instanceof JSpinner) {
+                JSpinner spinner = (JSpinner) c;
+
+                spinner.setBackground(Color.WHITE);
+                spinner.setForeground(Color.BLACK);
+                spinner.setOpaque(true);
+                return;
+            }
+        }
+    }
 
 }
+
+

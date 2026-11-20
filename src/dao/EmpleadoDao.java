@@ -1,7 +1,6 @@
 package dao;
 
 import conexionSqlServer.conexion;
-import java.lang.reflect.Array;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -11,7 +10,6 @@ import java.util.ArrayList;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
-import modelo.Cliente;
 import modelo.Empleado;
 
 public class EmpleadoDao {
@@ -170,6 +168,29 @@ public class EmpleadoDao {
 
             while (rs.next()) {
                 Empleado e = new Empleado();
+                e.setCodPersona(rs.getInt("cod_empleado"));
+                e.setNombre(rs.getString("nombre"));
+                e.setApellido(rs.getString("apellido"));
+                modelo.addElement(e);
+            }
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(null, "Error: " + ex.getMessage());
+        }
+        return modelo;
+    }
+    
+    public DefaultComboBoxModel<Empleado> listarEmpleados() {
+        DefaultComboBoxModel<Empleado> modelo = new DefaultComboBoxModel<>();
+
+        String sql = "SELECT cod_empleado, nombre, apellido FROM RRHH.EMPLEADO "
+                + "WHERE estado = 'ACTIVO'";
+
+        try (Connection cn = conexion.getConnection(); 
+                Statement st = cn.createStatement(); 
+                ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) {
+                Empleado e = new Empleado();
+
                 e.setCodPersona(rs.getInt("cod_empleado"));
                 e.setNombre(rs.getString("nombre"));
                 e.setApellido(rs.getString("apellido"));

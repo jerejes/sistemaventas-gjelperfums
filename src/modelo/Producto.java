@@ -10,7 +10,8 @@ public abstract class Producto {
     public Producto() {
     }
     public Producto(int codProducto, String numSerie, String nomProd,
-            double precioUnidad, int stockActual, Inventario inventario) {
+            double precioUnidad, int stockActual, Inventario inventario) 
+    {
         this.codProducto = codProducto;
         this.numSerie = numSerie;
         this.nomProd = nomProd;
@@ -31,8 +32,9 @@ public abstract class Producto {
             getPrecioUnitario()
         };
     }
-    public abstract Object[] getDatosTabla();
     
+    
+    public abstract Object[] getDatosTabla();
     public String getEstadoStock() {
         return estadoStock;
     }

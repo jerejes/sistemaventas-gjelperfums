@@ -18,7 +18,8 @@ public class compraproducto
         this.precioUnitario = precioUnitario;
         this.cantidad = cantidad;
     }
-    public Object[] DatosTabla() {
+    public Object[] DatosTabla() 
+    {
         return new Object[]{
             producto.getNumSerie(),
             producto.getNomProd(),
@@ -40,5 +41,6 @@ public class compraproducto
     public int getCantidad() { return cantidad; }
     public void setCantidad(int cantidad) { this.cantidad = cantidad; }
 }
+
 
 

@@ -59,17 +59,22 @@ public class Compra {
     public DefaultTableModel mostrar ()
     {
        String [] titulos = {"N°serie","Nombre","Tipo","Precio","Cantidad","Sub Total"};
+       
        DefaultTableModel modelotabla = new DefaultTableModel(null,titulos);
+       
        for(compraproducto x : listaDetalleCompra)
        {
            modelotabla.addRow(x.DatosTabla());
        }
+       
        return modelotabla;
     }
+   
     public void eliminar (compraproducto compra)
     {
        listaDetalleCompra.remove(compra);
     }
+    
     public boolean agregar(compraproducto nuevo)
     {
 
