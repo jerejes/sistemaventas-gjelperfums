@@ -3,14 +3,19 @@ import com.toedter.calendar.JDateChooser;
 import dao.ClienteDAO;
 import java.awt.Color;
 import modelo.Cliente;
-import java.time.LocalDate;
 import java.time.ZoneId;
 import java.sql.SQLException;
 import javax.swing.JOptionPane;       
 import javax.swing.JTextField;
 import static javax.swing.SwingUtilities.getAncestorOfClass;
+import java.time.LocalDate;
+import java.util.Date;
 public class PanelRegsitroClientes extends javax.swing.JPanel {
+    
     private final ClienteDAO daocli = new ClienteDAO();
+    private boolean modificarCli = false;
+    private int codCliente ;
+
     public PanelRegsitroClientes() {
         initComponents();
         fondoJdatechoser(txtFecNacCliente);
@@ -159,6 +164,31 @@ public class PanelRegsitroClientes extends javax.swing.JPanel {
         add(jPanel1, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
+    public void activarModificacion(Cliente cli) 
+    {
+       modificarCli = true;
+       codCliente = cli.getCodPersona();
+       cargarCliente(cli);
+    }
+
+    public void activarRegistro() 
+    {
+        modificarCli = false;
+    }
+    
+    public void cargarCliente(Cliente cli) 
+    {
+        txtNombreCliente.setText(cli.getNombre());
+        txtApellidoCliente.setText(cli.getApellido());
+        txtCorreoCliente.setText(cli.getCorreo());
+        txtDireccionCliente.setText(cli.getDireccion());
+        txtDniCliente.setText(cli.getDni());
+        txttelf.setText(cli.getTelefono());
+
+        Date fechaConvertida = java.sql.Date.valueOf(cli.getFechanac());
+        txtFecNacCliente.setDate(fechaConvertida);
+    }
+    
     private void fondoJdatechoser(JDateChooser jd)
     {
         JTextField campo = (JTextField) jd.getDateEditor().getUiComponent();
@@ -166,15 +196,9 @@ public class PanelRegsitroClientes extends javax.swing.JPanel {
         campo.setForeground(Color.red );
         campo.setCaretColor(Color.BLACK);
     }
-    private void btnCerrarClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarClienteActionPerformed
-         int x = JOptionPane.showConfirmDialog(this, "¿Seguro que desea cerrar?", "CERRAR",
-                JOptionPane.YES_NO_OPTION);
-        if (x == JOptionPane.YES_OPTION) {
-            setVisible(false);
-            limpiarCampos();
-        }
-    }//GEN-LAST:event_btnCerrarClienteActionPerformed
-    private void limpiarCampos() {
+    
+    private void limpiarCampos() 
+    {
         txtNombreCliente.setText("");
         txtApellidoCliente.setText("");
         txtDniCliente.setText("");
@@ -184,6 +208,16 @@ public class PanelRegsitroClientes extends javax.swing.JPanel {
         txtFecNacCliente.setDate(null);   
         txtNombreCliente.requestFocus(); 
     }
+    
+    private void btnCerrarClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarClienteActionPerformed
+         int x = JOptionPane.showConfirmDialog(this, "¿Seguro que desea cerrar?", "CERRAR",
+                JOptionPane.YES_NO_OPTION);
+        if (x == JOptionPane.YES_OPTION) 
+        {
+            setVisible(false);
+            limpiarCampos();
+        }
+    }//GEN-LAST:event_btnCerrarClienteActionPerformed
     private void btnGuardarClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarClienteActionPerformed
         String dni = txtDniCliente.getText().trim();
         String correo = txtCorreoCliente.getText().trim();
@@ -212,45 +246,61 @@ public class PanelRegsitroClientes extends javax.swing.JPanel {
          JOptionPane.showMessageDialog(this, "El DNI debe contener exactamente 8 dígitos numéricos.");
          return;
          }
+        
         LocalDate fecha = txtFecNacCliente.getDate().toInstant().atZone(ZoneId.systemDefault())
                                          .toLocalDate();
-        Cliente cli = new Cliente( dni,correo,nombre,apellido, telefono,
-                                                        direccion,fecha, "ACTIVO");
-        String existe = daocli.existe(cli);
-        if (existe.equals("dni"))
-        {
-            JOptionPane.showMessageDialog(null,"Error el Dni ya existe");
-            return;
-        }
-        else if (existe.equals("telefono"))
-        {
-            JOptionPane.showMessageDialog(null, "Error el Telefono ya existe");
-            return;
-        }
-        else if (existe.equals("correo"))
-        {
-            JOptionPane.showMessageDialog(null, "Error el Correo ya existe");
-            return;
-        }
-        else 
-        {
-            try {
-
-                daocli.insertarCliente(cli);
-                JOptionPane.showMessageDialog(this,
-                        "Cliente registrado correctamente.");
-                limpiarCampos();
-                PanelCliente panel = (PanelCliente)getAncestorOfClass(
-                        PanelCliente.class, this);
-                if (panel != null) {
-                    panel.actualizarTabla();
-                }
-            } catch (SQLException e) {
-                JOptionPane.showMessageDialog(this,
-                        "Error al registrar cliente: " + e.getMessage());
-            }
-        }
         
+        
+        Cliente cli = new Cliente( dni,correo,nombre,apellido, telefono, direccion,fecha, "ACTIVO");
+        
+        try
+        {
+            
+            int i = modificarCli ? codCliente : 0;
+            
+            String existe = daocli.existe(cli, i);
+
+            if (existe.equals("dni")) 
+            {
+                JOptionPane.showMessageDialog(null, "Error el Dni ya existe");
+                return;
+            } 
+            else if (existe.equals("telefono")) 
+            {
+                JOptionPane.showMessageDialog(null, "Error el Telefono ya existe");
+                return;
+            } 
+            else if (existe.equals("correo")) 
+            {
+                JOptionPane.showMessageDialog(null, "Error el Correo ya existe");
+                return;
+            }
+            
+            if(!modificarCli)
+            {
+                daocli.insertarCliente(cli);
+                JOptionPane.showMessageDialog(this,"Cliente registrado correctamente.");
+            }
+            else 
+            {
+                
+                cli.setCodPersona(i);
+                daocli.modificarCliente(cli);
+                JOptionPane.showMessageDialog(this,"Cliente modificado correctamente.");
+                activarRegistro();
+            }
+            limpiarCampos();
+            PanelCliente panel = (PanelCliente) getAncestorOfClass(
+                    PanelCliente.class, this);
+            if (panel != null) {
+                panel.actualizarTabla();
+            }
+            setVisible(false);
+        }
+        catch(SQLException e)
+        {
+         JOptionPane.showMessageDialog(this,"Error al registrar cliente: " + e.getMessage());
+        }
     }//GEN-LAST:event_btnGuardarClienteActionPerformed
 
     private void btnLimpiarClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarClienteActionPerformed

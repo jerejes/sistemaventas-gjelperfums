@@ -10,7 +10,9 @@ import javax.swing.table.DefaultTableModel;
 import modelo.Cliente;
 
 public class ClienteDAO {
-    public Cliente existefk(String texto) {
+    
+    public Cliente existefk(String texto) 
+    {
         if (texto == null || texto.trim().isEmpty()) {
             return null;
         }
@@ -72,9 +74,38 @@ public class ClienteDAO {
             }
         }
     }
-    public String existe(Cliente cli)
+    public void modificarCliente(Cliente cli) throws SQLException
     {
-    String sql = "SELECT dni, telefono, correo FROM VENTAS.CLIENTE WHERE correo=? OR dni=? OR telefono=?";
+        String sql = "UPDATE VENTAS.CLIENTE SET "
+                + " dni = ? , correo = ? , fecha_nac = ? ,"
+                + " nombre = ? , apellido = ? , telefono = ? , direccion = ? "
+                + " WHERE cod_cliente = ? ";
+        try(Connection cn = conexion.getConnection();
+        PreparedStatement ps = cn.prepareStatement(sql))
+        {
+            ps.setString(1, cli.getDni());
+            ps.setString(2, cli.getCorreo());
+            ps.setDate(3, java.sql.Date.valueOf(cli.getFechanac()));
+            ps.setString(4, cli.getNombre());
+            ps.setString(5, cli.getApellido());
+            ps.setString(6, cli.getTelefono());
+            ps.setString(7, cli.getDireccion());
+            ps.setInt(8, cli.getCodPersona());
+            ps.executeUpdate();
+        }
+    }
+    
+    public String existe(Cliente cli,int codigoper)
+    {
+    
+    
+    String sql = "SELECT dni, telefono, correo FROM VENTAS.CLIENTE"
+            + " WHERE (correo=? OR dni=? OR telefono=?)";
+    
+    if(codigoper != 0)
+    {
+        sql += " AND cod_cliente <> ?"; 
+    }
     
     try (Connection cn = conexion.getConnection();
          PreparedStatement ps = cn.prepareStatement(sql)) {
@@ -82,19 +113,28 @@ public class ClienteDAO {
         ps.setString(1, cli.getCorreo());
         ps.setString(2, cli.getDni());
         ps.setString(3, cli.getTelefono());
-        
-        try (ResultSet rs = ps.executeQuery()) {
-            if (rs.next()) {
+        if (codigoper != 0) 
+        {
+            ps.setInt(4, codigoper);
+        }
+        try (ResultSet rs = ps.executeQuery()) 
+        {
+            if (rs.next()) 
+            {
                 String dniBD = rs.getString("dni");
                 String telfBD = rs.getString("telefono");
                 String correoBD = rs.getString("correo");
-                if (cli.getDni().equals(dniBD)) {
+                
+                if (cli.getDni().equals(dniBD)) 
+                {
                     return "dni";
                 }
-                if (cli.getTelefono().equals(telfBD)) {
+                if (cli.getTelefono().equals(telfBD)) 
+                {
                     return "telefono";
                 }
-                if (cli.getCorreo().equalsIgnoreCase(correoBD)) {
+                if (cli.getCorreo().equalsIgnoreCase(correoBD)) 
+                {
                     return "correo";
                 }
             }

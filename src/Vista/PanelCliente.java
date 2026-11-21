@@ -1,7 +1,7 @@
 package Vista;
-
 import dao.ClienteDAO;
 import javax.swing.JOptionPane;
+import modelo.Cliente;
 import render.Estilo;
 
 public class PanelCliente extends javax.swing.JPanel {
@@ -195,12 +195,14 @@ public class PanelCliente extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "Primero seleccione una fila de la tabla");
             return;
         }
-        int i = JOptionPane.showConfirmDialog(this,"Seguro que desea modificar¡"
+        int opc = JOptionPane.showConfirmDialog(this,"Seguro que desea modificar¡"
         ,"Modificar",JOptionPane.YES_NO_OPTION);
-        if(i==JOptionPane.YES_OPTION)
+        if(opc==JOptionPane.YES_OPTION)
         {
+           String numSerieCli = tblmostrarclientes.getValueAt(tblmostrarclientes.getSelectedRow(),0).toString();
+           Cliente cli = daocli.existefk(numSerieCli);
+           panelRegsitroClientes2.activarModificacion(cli);
            mostrarpanelregistrocliente();
-           
         }
         
     }//GEN-LAST:event_btnmodificarActionPerformed
