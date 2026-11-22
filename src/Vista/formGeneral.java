@@ -223,6 +223,7 @@ private boolean menuAbierto = true; // true = menú abierto, false = menú cerra
         btnUsuarios.setForeground(new java.awt.Color(255, 255, 255));
         btnUsuarios.setText("Usuarios");
         btnUsuarios.setBorder(null);
+        btnUsuarios.addActionListener(this::btnUsuariosActionPerformed);
         jPanel13.add(btnUsuarios);
 
         btnInfo.setBackground(new java.awt.Color(31, 42, 55));
@@ -310,6 +311,10 @@ private boolean menuAbierto = true; // true = menú abierto, false = menú cerra
     private void btnVentaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVentaActionPerformed
         mostrarPanel(new PanelVen());
     }//GEN-LAST:event_btnVentaActionPerformed
+
+    private void btnUsuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUsuariosActionPerformed
+        mostrarPanel(new panelUsuarios());
+    }//GEN-LAST:event_btnUsuariosActionPerformed
 
     
     // Variables declaration - do not modify//GEN-BEGIN:variables

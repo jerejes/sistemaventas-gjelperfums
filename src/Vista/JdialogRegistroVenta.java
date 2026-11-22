@@ -1,19 +1,11 @@
 package Vista;
-
-import com.toedter.calendar.JDateChooser;
-import com.toedter.calendar.JYearChooser;
 import dao.ClienteDAO;
 import dao.EmpleadoDao;
 import dao.ProductoDAO;
 import dao.VentaDAO;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Container;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import javax.swing.JOptionPane;
-import javax.swing.JSpinner;
-import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
