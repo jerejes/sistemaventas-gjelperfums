@@ -1,10 +1,10 @@
 package principal;
-import Vista.formGeneral;
-import com.formdev.flatlaf.FlatDarculaLaf;
+import Vista.Login;
 import com.formdev.flatlaf.themes.FlatMacDarkLaf;
-import com.toedter.calendar.JCalendar;
+import java.util.Scanner;
 import javax.swing.JOptionPane;
 import javax.swing.UIManager;
+import org.mindrot.jbcrypt.BCrypt;
 
 public class Principal {
     public static void main(String[] args) {
@@ -12,15 +12,13 @@ public class Principal {
         {
         
             UIManager.setLookAndFeel(new FlatMacDarkLaf());
-        }catch (Exception x)
+    }catch (Exception x)
         {
             JOptionPane.showMessageDialog(null,"ERROR ");
         }
-        
-        formGeneral form1 = new formGeneral();
-        form1.setSize(1280, 950);
-        form1.setLocationRelativeTo(null);
-        form1.setVisible(true);
+        Login lg = new Login();
+        lg.setLocationRelativeTo(null);
+        lg.setVisible(true);
         
      }
 }

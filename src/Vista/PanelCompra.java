@@ -1,8 +1,9 @@
 package Vista;
 
 import dao.CompraDAO;
+import java.awt.Frame;
 import render.Estilo;
-
+import javax.swing.SwingUtilities;
 public class PanelCompra extends javax.swing.JPanel {
     private static final CompraDAO comdao = new CompraDAO();
     public PanelCompra() {
@@ -164,7 +165,7 @@ public class PanelCompra extends javax.swing.JPanel {
     }//GEN-LAST:event_txtbuscarcompraActionPerformed
 
     private void btnNuevaCompraActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNuevaCompraActionPerformed
-        java.awt.Frame parent = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
+        Frame parent = (Frame) SwingUtilities.getWindowAncestor(this);
         panelRegistroCompra P = new panelRegistroCompra(parent, true);
         P.setSize(620, 800);
         P.setLocationRelativeTo(this);

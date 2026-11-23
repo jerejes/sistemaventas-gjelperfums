@@ -1,12 +1,15 @@
 package Vista;
+import dao.EmpleadoDao;
 import javax.swing.JOptionPane;
 import modelo.*;
 public class PanelRegistroUsu extends JdialogRedondeado {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PanelRegistroUsu.class.getName());
+    private static final EmpleadoDao empdao = new EmpleadoDao (); 
     public PanelRegistroUsu(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        cmbEmpleado.setModel(empdao.cmbEmpSinUsu());
         btnsalir.setIcon(icono("/imagenes/square-x (1).png", 30));
         btnGuardar.setIcon(icono("/imagenes/finalizarcompra.png", 20));
     }
@@ -18,7 +21,7 @@ public class PanelRegistroUsu extends JdialogRedondeado {
         jPanel2 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
         jLabel1 = new javax.swing.JLabel();
-        jComboBox1 = new javax.swing.JComboBox<>();
+        cmbEmpleado = new javax.swing.JComboBox<>();
         jLabel2 = new javax.swing.JLabel();
         jTextField1 = new javax.swing.JTextField();
         jLabel4 = new javax.swing.JLabel();
@@ -35,7 +38,6 @@ public class PanelRegistroUsu extends JdialogRedondeado {
         setMinimumSize(new java.awt.Dimension(300, 340));
         setModal(true);
         setUndecorated(true);
-        setPreferredSize(new java.awt.Dimension(400, 535));
 
         jPanel1.setBackground(new java.awt.Color(0, 0, 0));
         jPanel1.setMinimumSize(new java.awt.Dimension(300, 450));
@@ -55,10 +57,9 @@ public class PanelRegistroUsu extends JdialogRedondeado {
         jLabel1.setText("Empleado");
         jPanel1.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 130, -1, 20));
 
-        jComboBox1.setBackground(new java.awt.Color(255, 255, 255));
-        jComboBox1.setForeground(new java.awt.Color(0, 0, 0));
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-        jPanel1.add(jComboBox1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 160, 360, 40));
+        cmbEmpleado.setBackground(new java.awt.Color(255, 255, 255));
+        cmbEmpleado.setForeground(new java.awt.Color(0, 0, 0));
+        jPanel1.add(cmbEmpleado, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 160, 360, 40));
 
         jLabel2.setFont(new java.awt.Font("Verdana Pro Cond Semibold", 0, 13)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(255, 255, 255));
@@ -96,7 +97,8 @@ public class PanelRegistroUsu extends JdialogRedondeado {
         btnGuardar.setFont(new java.awt.Font("Verdana Pro Cond Semibold", 0, 13)); // NOI18N
         btnGuardar.setForeground(new java.awt.Color(255, 255, 255));
         btnGuardar.setText("Guardar");
-        jPanel1.add(btnGuardar, new org.netbeans.lib.awtextra.AbsoluteConstraints(120, 470, 140, 50));
+        btnGuardar.addActionListener(this::btnGuardarActionPerformed);
+        jPanel1.add(btnGuardar, new org.netbeans.lib.awtextra.AbsoluteConstraints(120, 480, 140, 50));
 
         jTextField2.setEditable(false);
         jTextField2.setBackground(new java.awt.Color(255, 255, 255));
@@ -129,12 +131,16 @@ public class PanelRegistroUsu extends JdialogRedondeado {
             dispose();
         }
     }//GEN-LAST:event_btnsalirActionPerformed
+
+    private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
+        
+    }//GEN-LAST:event_btnGuardarActionPerformed
   
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnGuardar;
     private javax.swing.JButton btnsalir;
-    private javax.swing.JComboBox<String> jComboBox1;
+    private javax.swing.JComboBox<Empleado> cmbEmpleado;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;

@@ -20,6 +20,33 @@ public class EmpleadoDao {
             return String.format("EMP%05d", rs.getInt(1));
         }
     }
+    
+    public DefaultComboBoxModel<Empleado>cmbEmpSinUsu()
+    {
+        DefaultComboBoxModel <Empleado> modelcmbemp= new DefaultComboBoxModel<Empleado>();
+        String sql = "SELECT * FROM RRHH.VW_EMPLEADO_SIN_USUARIO";
+        try (Connection cn = conexion.getConnection(); 
+             Statement st = cn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) 
+        {
+            while(rs.next())
+            {
+                Empleado emp = new Empleado();
+                emp.setCodPersona(rs.getInt("cod_empleado"));
+                emp.setNombre(rs.getString("nombre"));
+                emp.setApellido(rs.getString("apellido"));
+                emp.setCargo(rs.getString("cargo"));
+                modelcmbemp.addElement(emp);
+            }
+            return modelcmbemp;
+        }
+        catch(SQLException s)
+        {
+            JOptionPane.showMessageDialog(null,"Error al obtener un empleado"
+                    + "para el combobox de usuarios");
+        }
+        return modelcmbemp;
+    }
     public String existe(Empleado emp)
     {
         String sql = "SELECT correo,dni,telefono FROM RRHH.EMPLEADO"

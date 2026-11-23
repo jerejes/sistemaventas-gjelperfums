@@ -1,4 +1,10 @@
 package Vista;
+
+import javax.swing.JOptionPane;
+import modelo.Usuario;
+import dao.UsuariDAO;
+import Vista.formGeneral;
+import java.sql.SQLException;
 public class Login extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Login.class.getName());
@@ -16,12 +22,12 @@ public class Login extends javax.swing.JFrame {
         jLabel2 = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        txtUsuario = new javax.swing.JTextField();
         jPanel4 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
-        jPasswordField1 = new javax.swing.JPasswordField();
+        txtClave = new javax.swing.JPasswordField();
         jPanel5 = new javax.swing.JPanel();
-        jButton1 = new javax.swing.JButton();
+        btningresar = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -51,8 +57,9 @@ public class Login extends javax.swing.JFrame {
         jLabel1.setText("Correo");
         jPanel3.add(jLabel1, java.awt.BorderLayout.PAGE_START);
 
-        jTextField1.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel3.add(jTextField1, java.awt.BorderLayout.CENTER);
+        txtUsuario.setBackground(new java.awt.Color(255, 255, 255));
+        txtUsuario.setForeground(new java.awt.Color(0, 0, 0));
+        jPanel3.add(txtUsuario, java.awt.BorderLayout.CENTER);
 
         panelRedondeado1.add(jPanel3);
 
@@ -62,16 +69,16 @@ public class Login extends javax.swing.JFrame {
         jLabel3.setForeground(new java.awt.Color(0, 0, 0));
         jLabel3.setText("Contraseña");
         jPanel4.add(jLabel3, java.awt.BorderLayout.PAGE_START);
-        jPanel4.add(jPasswordField1, java.awt.BorderLayout.CENTER);
+        jPanel4.add(txtClave, java.awt.BorderLayout.CENTER);
 
         panelRedondeado1.add(jPanel4);
 
         jPanel5.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         jPanel5.setLayout(new java.awt.BorderLayout());
 
-        jButton1.setText("jButton1");
-        jButton1.addActionListener(this::jButton1ActionPerformed);
-        jPanel5.add(jButton1, java.awt.BorderLayout.CENTER);
+        btningresar.setText("Ingresar");
+        btningresar.addActionListener(this::btningresarActionPerformed);
+        jPanel5.add(btningresar, java.awt.BorderLayout.CENTER);
 
         panelRedondeado1.add(jPanel5);
 
@@ -82,33 +89,43 @@ public class Login extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jButton1ActionPerformed
+    private void btningresarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btningresarActionPerformed
+        String usuario = txtUsuario.getText().trim();
+        String clave = new String(txtClave.getPassword());
 
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        if (usuario.isEmpty() || clave.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Complete usuario y contraseña");
+            return;
         }
-        //</editor-fold>
+        try {
+            UsuariDAO  usudao= new UsuariDAO();
+            Usuario us =usudao.validarusuario(usuario, clave);
+            if (us == null) 
+            {
+                JOptionPane.showMessageDialog(this, "Usuario o contraseña incorrectos",
+                        "Acceso denegado", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
 
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new Login().setVisible(true));
-    }
+            // Login correcto: abrir la app y cerrar el login
+            formGeneral form1 = new formGeneral(us);
+            form1.setSize(1280, 1050);
+            form1.setLocationRelativeTo(null);
+            form1.setVisible(true);
+            this.dispose();
+
+        }
+        catch (SQLException e) 
+        {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "No se pudo conectar con la base de datos.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    
+    }//GEN-LAST:event_btningresarActionPerformed
+  
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
+    private javax.swing.JButton btningresar;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
@@ -117,8 +134,8 @@ public class Login extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
-    private javax.swing.JPasswordField jPasswordField1;
-    private javax.swing.JTextField jTextField1;
     private modelo.PanelRedondeado panelRedondeado1;
+    private javax.swing.JPasswordField txtClave;
+    private javax.swing.JTextField txtUsuario;
     // End of variables declaration//GEN-END:variables
 }
