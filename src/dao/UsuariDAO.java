@@ -7,15 +7,15 @@ import org.mindrot.jbcrypt.BCrypt;
 public class UsuariDAO
 {
    private static final String usp_login=
-                   "EXEC RRHH.usp_login @nom_usuario = ?";
+                   "EXEC RRHH.usp_login @usuario = ?";
    
-   public Usuario validarusuario(String nomUsuario, String contrasenaIngresada)
+   public Usuario validarusuario(String Usuario, String contrasenaIngresada)
            throws SQLException
    {
     try (Connection cn = conexion.getConnection();
          CallableStatement cs = cn.prepareCall(usp_login)) 
     {
-        cs.setString(1,nomUsuario);
+        cs.setString(1,Usuario);
         
         try(ResultSet rs =cs.executeQuery())
         {

@@ -6,7 +6,7 @@ import dao.UsuariDAO;
 import Vista.formGeneral;
 import java.sql.SQLException;
 public class Login extends javax.swing.JFrame {
-    
+    public static final UsuariDAO  usudao= new UsuariDAO();
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Login.class.getName());
 
     public Login() {
@@ -98,7 +98,7 @@ public class Login extends javax.swing.JFrame {
             return;
         }
         try {
-            UsuariDAO  usudao= new UsuariDAO();
+            
             Usuario us =usudao.validarusuario(usuario, clave);
             if (us == null) 
             {
@@ -106,14 +106,11 @@ public class Login extends javax.swing.JFrame {
                         "Acceso denegado", JOptionPane.WARNING_MESSAGE);
                 return;
             }
-
-            // Login correcto: abrir la app y cerrar el login
             formGeneral form1 = new formGeneral(us);
             form1.setSize(1280, 1050);
             form1.setLocationRelativeTo(null);
             form1.setVisible(true);
             this.dispose();
-
         }
         catch (SQLException e) 
         {
@@ -121,7 +118,6 @@ public class Login extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "No se pudo conectar con la base de datos.",
                     "Error", JOptionPane.ERROR_MESSAGE);
         }
-    
     }//GEN-LAST:event_btningresarActionPerformed
   
     // Variables declaration - do not modify//GEN-BEGIN:variables
