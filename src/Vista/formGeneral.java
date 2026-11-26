@@ -24,6 +24,7 @@ public class formGeneral extends javax.swing.JFrame {
         String nombre = usuarioActual.getEmpleado().getNombre();
         btnClientes.setIcon(icono("/imagenes/users (1).png", 20));
         lblUserlogo.setIcon(icono("/imagenes/user-circle.png",70));
+        lblfondo.setIcon(icono("/imagenes/fondo.png",700));
         lblnombre.setText(nombre);
         lblcargo.setText(usuarioActual.getEmpleado().getCargo());
         lblimagenlogo.setIcon(icono("/imagenes/logo.png", 240,70));
@@ -52,7 +53,7 @@ public class formGeneral extends javax.swing.JFrame {
     {
         String cargo = usuarioActual.getEmpleado().getCargo();
         switch (cargo) {
-        case "ADMINISTRADOR":
+        case "":
             break;
         case "SUPERVISOR":
             ocultar(btnUsuarios);
@@ -179,6 +180,7 @@ public class formGeneral extends javax.swing.JFrame {
         btndesplegarMenu = new javax.swing.JButton();
         lblhora = new javax.swing.JLabel();
         panelContenido = new javax.swing.JPanel();
+        lblfondo = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setBackground(new java.awt.Color(255, 255, 255));
@@ -355,6 +357,11 @@ public class formGeneral extends javax.swing.JFrame {
 
         panelContenido.setBackground(new java.awt.Color(255, 255, 255));
         panelContenido.setLayout(new java.awt.BorderLayout());
+
+        lblfondo.setForeground(new java.awt.Color(0, 0, 0));
+        lblfondo.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        panelContenido.add(lblfondo, java.awt.BorderLayout.CENTER);
+
         jPanel3.add(panelContenido, java.awt.BorderLayout.CENTER);
 
         getContentPane().add(jPanel3, java.awt.BorderLayout.CENTER);
@@ -424,6 +431,7 @@ public class formGeneral extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel9;
     private javax.swing.JLabel lblUserlogo;
     private javax.swing.JLabel lblcargo;
+    private javax.swing.JLabel lblfondo;
     private javax.swing.JLabel lblhora;
     private javax.swing.JLabel lblimagenlogo;
     private javax.swing.JLabel lblnombre;

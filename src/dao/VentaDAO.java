@@ -10,65 +10,76 @@ import javax.swing.JOptionPane;
 import modelo.Venta;
 import conexionSqlServer.conexion;
 import javax.swing.table.DefaultTableModel;
-import modelo.compraproducto;
+import modelo.seccion;
 public class VentaDAO 
 {
     public DefaultTableModel buscarVenta(String texto)
     {
-    String[] titulos = {
+    String[] titulos = 
+    {
         "N° Serie", "Fecha de venta", "Estado", "Tipo de pago",
-        "Cliente", "Vendedor", "N° Factura"
+        "Cliente", "Vendedor"
     };
 
     DefaultTableModel modelo = new DefaultTableModel(null, titulos);
+   
+    String cargo = seccion.getUsuario().getEmpleado().getCargo();
+    int codEmpleado = seccion.getUsuario().getEmpleado().getCodPersona();
+    boolean admin = "ADMINISTRADOR".equals(cargo);
+    boolean hayTexto = texto != null && !texto.isBlank();
+    
+    String sql = "SELECT * FROM VENTAS.VW_VENTAS_REGISTRADAS";
 
-    String sql = "SELECT * FROM VENTAS.VW_VENTAS_REGISTRADAS ";
-
-    if (texto != null && !texto.isBlank()) {
-        sql += "WHERE num_serie LIKE ? "
-                + "OR nombre_cliente LIKE ? "
-                + "OR apellido_cliente LIKE ? "
-                + "OR nombre_vendedor LIKE ? "
-                + "OR apellido_vendedor LIKE ? "
-                + "OR num_factura LIKE ? ";
+    if (!admin) 
+    {
+        sql += " WHERE cod_empleado = ?";
+    }
+    if (hayTexto) 
+    {
+        sql += (admin ? " WHERE" : " AND")
+             + " (num_serie LIKE ?"
+             + " OR nombre_cliente LIKE ?"
+             + " OR apellido_cliente LIKE ?"
+             + " OR nombre_vendedor LIKE ?"
+             + " OR apellido_vendedor LIKE ?)";
     }
 
-    sql += " ORDER BY cod_venta ";
+    sql += " ORDER BY cod_venta";
 
     try (Connection cn = conexion.getConnection();
-            PreparedStatement ps = cn.prepareStatement(sql)) {
+         PreparedStatement ps = cn.prepareStatement(sql)) {
+       
+        int i = 1;
+        if (!admin) 
+        {
+            ps.setInt(i++, codEmpleado);
+        }
 
-        if (texto != null && !texto.isBlank()) {
+        if (hayTexto) {
             String buscar = "%" + texto.trim() + "%";
-
-            for (int i = 1; i <= 6; i++) {
-                ps.setString(i, buscar);
+            for (int k = 0; k < 5; k++) {
+                ps.setString(i++, buscar);
             }
         }
 
-        try (ResultSet rs = ps.executeQuery()) {
+        try (ResultSet rs = ps.executeQuery()) 
+        {
             while (rs.next()) {
-
                 Object[] fila = {
                     rs.getString("num_serie"),
                     rs.getDate("fecha_venta"),
                     rs.getString("estado"),
                     rs.getString("tipo_pago"),
-                    rs.getString("nombre_cliente") + " "
-                    + rs.getString("apellido_cliente"),
-                    rs.getString("nombre_vendedor") + " "
-                    + rs.getString("apellido_vendedor"),
-                    rs.getString("num_factura")
+                    rs.getString("nombre_cliente") + " " + rs.getString("apellido_cliente"),
+                    rs.getString("nombre_vendedor") + " " + rs.getString("apellido_vendedor")
                 };
-
                 modelo.addRow(fila);
             }
         }
 
     } catch (SQLException e) {
         JOptionPane.showMessageDialog(null,
-                "No se pudieron cargar las ventas.\n"
-                + "Inténtelo nuevamente.\n" + e.getMessage(),
+                "No se pudieron cargar las ventas.\nInténtelo nuevamente.\n" + e.getMessage(),
                 "Error al buscar ventas",
                 JOptionPane.ERROR_MESSAGE);
     }

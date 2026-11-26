@@ -34,7 +34,6 @@ public class UsuariDAO
                     us.setNomUsuario(rs.getString("nom_usuario"));
                     us.setEmpleado(emp);
                     return us;
-                  
                }
             }
         }

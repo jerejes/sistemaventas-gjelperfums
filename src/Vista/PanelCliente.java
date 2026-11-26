@@ -194,7 +194,8 @@ public class PanelCliente extends javax.swing.JPanel {
     }//GEN-LAST:event_btnbuscarClienteActionPerformed
 
     private void btnmodificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnmodificarActionPerformed
-        if (tblmostrarclientes.getSelectedRow() == -1) {
+        int i = tblmostrarclientes.getSelectedRow();
+        if ( i== -1) {
             JOptionPane.showMessageDialog(this, "Primero seleccione una fila de la tabla");
             return;
         }
@@ -202,7 +203,7 @@ public class PanelCliente extends javax.swing.JPanel {
         ,"Modificar",JOptionPane.YES_NO_OPTION);
         if(opc==JOptionPane.YES_OPTION)
         {
-           String numSerieCli = tblmostrarclientes.getValueAt(tblmostrarclientes.getSelectedRow(),0).toString();
+           String numSerieCli = tblmostrarclientes.getValueAt(i,0).toString();
            Cliente cli = daocli.existefk(numSerieCli);
            panelRegsitroClientes2.activarModificacion(cli);
            mostrarpanelregistrocliente();

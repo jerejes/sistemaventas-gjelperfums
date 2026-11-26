@@ -3,11 +3,15 @@ package Vista;
 import dao.ProveedorDAO;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
-import javax.swing.table.DefaultTableModel;
+import javax.swing.JOptionPane;
+import modelo.Cliente;
+import modelo.Proveedor;
 import render.Estilo;
 
 public class PanelProveedores extends javax.swing.JPanel {
     public final ProveedorDAO daoprov = new ProveedorDAO();
+
+    
     public PanelProveedores() {
         initComponents();
         actualizarTabla();
@@ -32,7 +36,7 @@ public class PanelProveedores extends javax.swing.JPanel {
         tblmostrardatosprov.setModel(daoprov.buscarProveedor(""));
         Estilo.aplicar(tblmostrardatosprov);
     }
-    
+   
     private javax.swing.ImageIcon icono(String ruta, int tam) {
         java.awt.Image img = new javax.swing.ImageIcon(getClass().getResource(ruta)).getImage();
         return new javax.swing.ImageIcon(img.getScaledInstance(tam, tam, java.awt.Image.SCALE_SMOOTH));
@@ -119,6 +123,7 @@ public class PanelProveedores extends javax.swing.JPanel {
         btnModificarProveedor.setFont(new java.awt.Font("Segoe UI Symbol", 1, 14)); // NOI18N
         btnModificarProveedor.setForeground(new java.awt.Color(255, 255, 255));
         btnModificarProveedor.setText("Modificar");
+        btnModificarProveedor.addActionListener(this::btnModificarProveedorActionPerformed);
 
         javax.swing.GroupLayout jPanel5Layout = new javax.swing.GroupLayout(jPanel5);
         jPanel5.setLayout(jPanel5Layout);
@@ -206,10 +211,43 @@ public class PanelProveedores extends javax.swing.JPanel {
         btnEliminarProveedor.setVisible(false);
         btnModificarProveedor.setVisible(false);
     }//GEN-LAST:event_btnNuevoProvActionPerformed
+    private void mostrarpanelregistrocliente() {
+        panelRegistroProveedores1.setVisible(true);
+        btnEliminarProveedor.setVisible(false);
+        btnModificarProveedor.setVisible(false);
+        btnNuevoProv.setVisible(false);
+    }
 
     private void btnbuscarprovActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnbuscarprovActionPerformed
         tblmostrardatosprov.setModel(daoprov.buscarProveedor(txtbuscar.getText()));
     }//GEN-LAST:event_btnbuscarprovActionPerformed
+
+    private void btnModificarProveedorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnModificarProveedorActionPerformed
+        int indice = tblmostrardatosprov.getSelectedRow() ;
+        if (indice ==-1) 
+        {
+            JOptionPane.showMessageDialog(this, "Primero seleccione una fila de la tabla");
+            return;
+        }
+        int opc = JOptionPane.showConfirmDialog(this, "Seguro que desea modificar¡",
+                 "Modificar", JOptionPane.YES_NO_OPTION);
+        if (opc == JOptionPane.YES_OPTION) 
+        {
+            String numSerie = tblmostrardatosprov.getValueAt(indice, 0).toString();
+            Proveedor prov = new Proveedor();
+            prov.setNumserie(numSerie);
+            prov = daoprov.proveedor(prov);
+
+            if (prov == null) 
+            {
+                JOptionPane.showMessageDialog(this, "No se pudo cargar el proveedor.");
+                return;
+            }
+            panelRegistroProveedores1.modificarProveedor(prov);
+            mostrarpanelregistrocliente();
+        }
+
+    }//GEN-LAST:event_btnModificarProveedorActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

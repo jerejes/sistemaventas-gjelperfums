@@ -5,6 +5,7 @@ import modelo.Usuario;
 import dao.UsuariDAO;
 import Vista.formGeneral;
 import java.sql.SQLException;
+import modelo.seccion;
 public class Login extends javax.swing.JFrame {
     public static final UsuariDAO  usudao= new UsuariDAO();
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Login.class.getName());
@@ -31,7 +32,7 @@ public class Login extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        jPanel1.setBackground(new java.awt.Color(255, 51, 153));
+        jPanel1.setBackground(new java.awt.Color(255, 0, 102));
         jPanel1.setLayout(new java.awt.BorderLayout());
 
         panelRedondeado1.setBackground(new java.awt.Color(255, 255, 255));
@@ -106,7 +107,9 @@ public class Login extends javax.swing.JFrame {
                         "Acceso denegado", JOptionPane.WARNING_MESSAGE);
                 return;
             }
-            formGeneral form1 = new formGeneral(us);
+            
+            seccion.iniciar(us);
+            formGeneral form1 = new formGeneral(seccion.getUsuario());
             form1.setSize(1280, 1050);
             form1.setLocationRelativeTo(null);
             form1.setVisible(true);

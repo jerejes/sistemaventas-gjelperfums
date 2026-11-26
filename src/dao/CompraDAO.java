@@ -15,21 +15,22 @@ import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 public class CompraDAO
 {
-        private static final String vistacompras = "SELECT * FROM COMPRAS.VW_DETALLE_COMPRA ";
+        private static final String vistacompras = "SELECT * FROM COMPRAS.VW_COMPRAS_REGISTRADAS ";
         
         public DefaultTableModel comprasrealizadas(String texto)
         {
             String[] titulo = {
-                "N.º Serie", "Fecha", "Proveedor", "Producto",
-                "Cantidad", "Precio compra", "Tipo de pago", "Estado", "Total"
+                "N.º Serie", "Fecha", "Proveedor","Tipo de pago", "Estado", "Total"
             };
             DefaultTableModel modelcompras = new DefaultTableModel(null, titulo);
             String sql = vistacompras;
             if (texto != null && !texto.trim().isEmpty()) 
             {
-                sql += " WHERE num_serie LIKE ? OR nom_prod LIKE ? "
+                sql += " WHERE num_serie LIKE ? "
+                        + " OR nom_prod LIKE ? "
                         + " OR nom_empresa LIKE ? "
-                        + " OR estado LIKE ? ";
+                        + " OR estado LIKE ? "
+                        + " OR tipo_pago = ?";
             }
             sql += " ORDER BY cod_compra ";
             try (Connection cn = conexion.getConnection(); 
@@ -42,21 +43,17 @@ public class CompraDAO
                     ps.setString(2, buscar);
                     ps.setString(3, buscar);
                     ps.setString(4, buscar);
+                    ps.setString(5, buscar);
                 }
                 try (ResultSet rs = ps.executeQuery()) 
                 {
                     while (rs.next()) 
                     {
-                        int cantidad = rs.getInt("cantidad");
-                        double precio = rs.getDouble("precio_compra");
-                        double total = Math.round(cantidad * precio * 100.0) / 100.0;
+                        double total = Math.round(rs.getDouble("total") * 100.0) / 100.0;
                         Object[] fila = {
                             rs.getString("num_serie"),
                             rs.getDate("fecha_compra"),
                             rs.getString("nom_empresa"),
-                            rs.getString("nom_prod"),
-                            cantidad,
-                            precio,
                             rs.getString("tipo_pago"),
                             rs.getString("estado"),
                             total

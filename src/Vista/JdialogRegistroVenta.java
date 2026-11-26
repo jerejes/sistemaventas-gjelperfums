@@ -151,13 +151,13 @@ public class JdialogRegistroVenta extends modelo.JdialogRedondeado {
         btnquitar.setForeground(new java.awt.Color(255, 255, 255));
         btnquitar.setText("Quitar");
         btnquitar.addActionListener(this::btnquitarActionPerformed);
-        jPanel2.add(btnquitar, new org.netbeans.lib.awtextra.AbsoluteConstraints(240, 530, 110, 40));
+        jPanel2.add(btnquitar, new org.netbeans.lib.awtextra.AbsoluteConstraints(510, 520, 110, 40));
 
         btnlimpiar.setBackground(new java.awt.Color(0, 102, 204));
         btnlimpiar.setFont(new java.awt.Font("Swis721 Cn BT", 0, 13)); // NOI18N
         btnlimpiar.setForeground(new java.awt.Color(255, 255, 255));
         btnlimpiar.setText("Limpiar");
-        jPanel2.add(btnlimpiar, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 530, 110, 40));
+        jPanel2.add(btnlimpiar, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 520, 110, 40));
 
         jLabel6.setFont(new java.awt.Font("Swis721 Cn BT", 0, 13)); // NOI18N
         jLabel6.setForeground(new java.awt.Color(255, 255, 255));
@@ -180,7 +180,7 @@ public class JdialogRegistroVenta extends modelo.JdialogRedondeado {
         btnagregar.setForeground(new java.awt.Color(255, 255, 255));
         btnagregar.setText("Agregar");
         btnagregar.addActionListener(this::btnagregarActionPerformed);
-        jPanel2.add(btnagregar, new org.netbeans.lib.awtextra.AbsoluteConstraints(500, 530, 120, 40));
+        jPanel2.add(btnagregar, new org.netbeans.lib.awtextra.AbsoluteConstraints(500, 30, 120, 40));
 
         jLabel7.setFont(new java.awt.Font("Verdana Pro Cond Semibold", 0, 13)); // NOI18N
         jLabel7.setForeground(new java.awt.Color(255, 255, 255));

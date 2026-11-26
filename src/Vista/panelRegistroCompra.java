@@ -35,7 +35,6 @@ public class panelRegistroCompra extends modelo.JdialogRedondeado {
         btnagregarProducto.setIcon(icono("/imagenes/carritoagregar.png", 20));
         btnEliminarProducto.setIcon(icono("/imagenes/trash.png", 20));
         btnlimpiar.setIcon(icono("/imagenes/Limpiar.png", 20));
-        btnmodificar.setIcon(icono("/imagenes/edit.png", 20));
         btnfinalizarcompra.setIcon(icono("/imagenes/finalizarcompra.png", 20));
         btnsalir.setIcon(icono("/imagenes/square-x (1).png", 30));
     }
@@ -64,8 +63,7 @@ public class panelRegistroCompra extends modelo.JdialogRedondeado {
         txtpreciocomp = new javax.swing.JTextField();
         btnEliminarProducto = new javax.swing.JButton();
         btnagregarProducto = new javax.swing.JButton();
-        btnmodificar = new javax.swing.JButton();
-        jLabel17 = new javax.swing.JLabel();
+        lbltotal = new javax.swing.JLabel();
         btnlimpiar = new javax.swing.JButton();
         btnfinalizarcompra = new javax.swing.JButton();
 
@@ -174,22 +172,16 @@ public class panelRegistroCompra extends modelo.JdialogRedondeado {
         btnagregarProducto.addActionListener(this::btnagregarProductoActionPerformed);
         jPanel1.add(btnagregarProducto, new org.netbeans.lib.awtextra.AbsoluteConstraints(430, 30, 120, 40));
 
-        btnmodificar.setBackground(new java.awt.Color(0, 153, 102));
-        btnmodificar.setFont(new java.awt.Font("Verdana Pro Cond Semibold", 0, 13)); // NOI18N
-        btnmodificar.setForeground(new java.awt.Color(255, 255, 255));
-        btnmodificar.setText("Modificar");
-        jPanel1.add(btnmodificar, new org.netbeans.lib.awtextra.AbsoluteConstraints(300, 460, 120, 50));
-
-        jLabel17.setFont(new java.awt.Font("Verdana Pro Cond Semibold", 0, 13)); // NOI18N
-        jLabel17.setText("Total:");
-        jPanel1.add(jLabel17, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 470, -1, -1));
+        lbltotal.setFont(new java.awt.Font("Verdana Pro Cond Semibold", 0, 13)); // NOI18N
+        lbltotal.setText("Total:");
+        jPanel1.add(lbltotal, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 470, -1, -1));
 
         btnlimpiar.setBackground(new java.awt.Color(0, 102, 204));
         btnlimpiar.setFont(new java.awt.Font("Verdana Pro Cond Semibold", 0, 13)); // NOI18N
         btnlimpiar.setForeground(new java.awt.Color(255, 255, 255));
         btnlimpiar.setText("Limpiar");
         btnlimpiar.addActionListener(this::btnlimpiarActionPerformed);
-        jPanel1.add(btnlimpiar, new org.netbeans.lib.awtextra.AbsoluteConstraints(170, 460, 120, 50));
+        jPanel1.add(btnlimpiar, new org.netbeans.lib.awtextra.AbsoluteConstraints(300, 460, 120, 50));
 
         jTabbedPane1.addTab("Productos", jPanel1);
 
@@ -235,9 +227,8 @@ public class panelRegistroCompra extends modelo.JdialogRedondeado {
         else
         {
         compraproducto detalle = compra.getListaDetalleCompra().get(fila);
-        
         compra.eliminar(detalle);
-        
+        lbltotal.setText(String.format("TOTAL: S/ %.2f", compra.getTotal()));
         actualizarTabla(compra.mostrar());
         }
     }//GEN-LAST:event_btnEliminarProductoActionPerformed
@@ -305,6 +296,7 @@ public class panelRegistroCompra extends modelo.JdialogRedondeado {
         }
         
         actualizarTabla(compra.mostrar());
+        lbltotal.setText("Total ="+compra.getTotal());
     }//GEN-LAST:event_btnagregarProductoActionPerformed
     private void btnlimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnlimpiarActionPerformed
         limpiar();
@@ -379,12 +371,10 @@ public class panelRegistroCompra extends modelo.JdialogRedondeado {
     private javax.swing.JButton btnagregarProducto;
     private javax.swing.JButton btnfinalizarcompra;
     private javax.swing.JButton btnlimpiar;
-    private javax.swing.JButton btnmodificar;
     private javax.swing.JButton btnsalir;
     private javax.swing.JComboBox<String> cmbpago;
     private javax.swing.JComboBox<Proveedor> cmbproveedor;
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel17;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel5;
@@ -395,6 +385,7 @@ public class panelRegistroCompra extends modelo.JdialogRedondeado {
     private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTabbedPane jTabbedPane1;
+    private javax.swing.JLabel lbltotal;
     private javax.swing.JSpinner spncant;
     private javax.swing.JTable tblmostrarcompras;
     private com.toedter.calendar.JDateChooser txtfechacom;

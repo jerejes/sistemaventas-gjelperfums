@@ -10,7 +10,6 @@ import conexionSqlServer.conexion;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
-import modelo.Empleado;
 public class ProveedorDAO {
     private String siguienteSerie(Connection cn) throws SQLException {
         try (Statement st = cn.createStatement(); 
@@ -41,41 +40,53 @@ public class ProveedorDAO {
          }
         }
     }
-    public String existeprov(Proveedor prov)
+    public String existeprov(Proveedor prov, int codigo)
     {
-        String sql = "SELECT ruc, nom_empresa , telefono FROM COMPRAS.PROVEEDOR "
-                + "WHERE ruc =? OR nom_empresa = ? OR telefono = ? ";
-        try(Connection cn = conexion.getConnection();
-        PreparedStatement ps  = cn.prepareStatement(sql))
+        String sql = "SELECT ruc, nom_empresa, telefono FROM COMPRAS.PROVEEDOR "
+                + "WHERE (ruc = ? OR nom_empresa = ? OR telefono = ?)";
+
+        if (codigo != 0)
         {
-          ps.setString(1, prov.getRuc());
-          ps.setString(2, prov.getNomEmpresa());
-          ps.setString(3, prov.getTelefono());
-          try(ResultSet rs = ps.executeQuery())
-          {
-              if (rs.next())
-              {
-                  String rucbd = rs.getString("ruc");
-                  String telefbd = rs.getString("telefono");
-                  String nombd = rs.getString("nom_empresa");
-                  if(rucbd.equalsIgnoreCase(prov.getRuc()))
-                  {
-                      return "ruc";
-                  }
-                  else if (telefbd.equalsIgnoreCase(prov.getTelefono()))
-                  {
-                      return "telef";
-                  }
-                  else if (nombd.equalsIgnoreCase(prov.getNomEmpresa()))
-                  {
-                      return "nombre";
-                  }
-              }
-          }
+            sql += " AND cod_proveedor <> ?";
         }
-        catch(SQLException x)
+
+        try (Connection cn = conexion.getConnection();
+             PreparedStatement ps = cn.prepareStatement(sql))
         {
-            JOptionPane.showMessageDialog(null,"Error al buscar un proveedor existente"+x);
+            ps.setString(1, prov.getRuc());
+            ps.setString(2, prov.getNomEmpresa());
+            ps.setString(3, prov.getTelefono());
+            if (codigo != 0)
+            {
+                ps.setInt(4, codigo);
+            }
+
+            try (ResultSet rs = ps.executeQuery())
+            {
+                if (rs.next())
+                {
+                    String rucbd = rs.getString("ruc");
+                    String telefbd = rs.getString("telefono");
+                    String nombd = rs.getString("nom_empresa");
+
+                    if (rucbd.equalsIgnoreCase(prov.getRuc()))
+                    {
+                        return "ruc";
+                    }
+                    else if (telefbd.equalsIgnoreCase(prov.getTelefono()))
+                    {
+                        return "telef";
+                    }
+                    else if (nombd.equalsIgnoreCase(prov.getNomEmpresa()))
+                    {
+                        return "nombre";
+                    }
+                }
+            }
+        }
+        catch (SQLException x)
+        {
+            JOptionPane.showMessageDialog(null, "Error al buscar un proveedor existente" + x);
         }
         return "vacio";
     }
@@ -131,7 +142,7 @@ public class ProveedorDAO {
     {
         DefaultComboBoxModel<Proveedor> modeloprov = 
                 new DefaultComboBoxModel<Proveedor>();
-        String sql = "SELECT * FROM COMPRAS.PROVEEDOR";
+        String sql = "SELECT * FROM COMPRAS.PROVEEDOR WHERE estado ='ACTIVO'";
         try(Connection cn = conexion.getConnection();
          Statement st = cn.createStatement();
          ResultSet rs = st.executeQuery(sql))
@@ -158,5 +169,57 @@ public class ProveedorDAO {
              JOptionPane.showMessageDialog(null,"Error al agregar un modelo al combo");
          }
             return modeloprov;
+    }
+    public Proveedor proveedor(Proveedor prov)
+    {
+        String sql = "SELECT * FROM COMPRAS.PROVEEDOR "
+                + "WHERE num_serie = ? AND estado = 'ACTIVO'";
+        Proveedor proveedor = null;
+        try(Connection cn = conexion.getConnection();
+        PreparedStatement ps  = cn.prepareStatement(sql))
+        {
+          ps.setString(1, prov.getNumserie());
+          try(ResultSet rs = ps.executeQuery())
+          {
+              if (rs.next())
+              {
+                proveedor = new Proveedor(
+                rs.getInt("cod_proveedor"),
+                rs.getString("num_serie"),
+                rs.getString("nom_empresa"),
+                rs.getString("ruc"),
+                rs.getString("telefono"),
+                rs.getString("calle"),
+                rs.getString("avenida"),
+                rs.getString("distrito"),
+                rs.getString("estado")
+                );
+              }
+          }
+        }
+        catch(SQLException x)
+        {
+            JOptionPane.showMessageDialog(null,"Error al buscar un proveedor existente"+x);
+        }
+        return proveedor;
+    }
+    public void modificarProveedor(Proveedor prov) throws SQLException
+    {
+        String sql = "UPDATE COMPRAS.PROVEEDOR SET "
+                + " ruc = ? , nom_empresa = ? , telefono = ? ,"
+                + " calle = ? , avenida = ? , distrito = ? "
+                + " WHERE cod_proveedor = ? ";
+        try (Connection cn = conexion.getConnection();
+             PreparedStatement ps = cn.prepareStatement(sql))
+        {
+            ps.setString(1, prov.getRuc());
+            ps.setString(2, prov.getNomEmpresa());
+            ps.setString(3, prov.getTelefono());
+            ps.setString(4, prov.getCalle());
+            ps.setString(5, prov.getAvenida());
+            ps.setString(6, prov.getDistrito());
+            ps.setInt(7, prov.getCodProveedor());
+            ps.executeUpdate();
+        }
     }
 }

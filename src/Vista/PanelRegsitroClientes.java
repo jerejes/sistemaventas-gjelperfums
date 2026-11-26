@@ -214,6 +214,7 @@ public class PanelRegsitroClientes extends javax.swing.JPanel {
                 JOptionPane.YES_NO_OPTION);
         if (x == JOptionPane.YES_OPTION) 
         {
+            activarRegistro();
             setVisible(false);
             limpiarCampos();
         }
@@ -238,7 +239,7 @@ public class PanelRegsitroClientes extends javax.swing.JPanel {
         
         if ( !telefono.matches("\\d{9}"))
         {
-            JOptionPane.showMessageDialog(null,"Corrija el número de teléfono debe tener 9 dígitos.");
+            JOptionPane.showMessageDialog(this,"Corrija el número de teléfono debe tener 9 dígitos.");
             return;
         }
         if (!dni.matches("\\d{8}")) 
@@ -250,29 +251,27 @@ public class PanelRegsitroClientes extends javax.swing.JPanel {
         LocalDate fecha = txtFecNacCliente.getDate().toInstant().atZone(ZoneId.systemDefault())
                                          .toLocalDate();
         
-        
         Cliente cli = new Cliente( dni,correo,nombre,apellido, telefono, direccion,fecha, "ACTIVO");
         
         try
         {
-            
             int i = modificarCli ? codCliente : 0;
             
             String existe = daocli.existe(cli, i);
 
             if (existe.equals("dni")) 
             {
-                JOptionPane.showMessageDialog(null, "Error el Dni ya existe");
+                JOptionPane.showMessageDialog(this, "Error el Dni ya existe");
                 return;
             } 
             else if (existe.equals("telefono")) 
             {
-                JOptionPane.showMessageDialog(null, "Error el Telefono ya existe");
+                JOptionPane.showMessageDialog(this, "Error el Telefono ya existe");
                 return;
             } 
             else if (existe.equals("correo")) 
             {
-                JOptionPane.showMessageDialog(null, "Error el Correo ya existe");
+                JOptionPane.showMessageDialog(this, "Error el Correo ya existe");
                 return;
             }
             
@@ -283,13 +282,12 @@ public class PanelRegsitroClientes extends javax.swing.JPanel {
             }
             else 
             {
-                
                 cli.setCodPersona(i);
                 daocli.modificarCliente(cli);
                 JOptionPane.showMessageDialog(this,"Cliente modificado correctamente.");
-                activarRegistro();
             }
             limpiarCampos();
+            activarRegistro();
             PanelCliente panel = (PanelCliente) getAncestorOfClass(
                     PanelCliente.class, this);
             if (panel != null) {
@@ -299,7 +297,7 @@ public class PanelRegsitroClientes extends javax.swing.JPanel {
         }
         catch(SQLException e)
         {
-         JOptionPane.showMessageDialog(this,"Error al registrar cliente: " + e.getMessage());
+         JOptionPane.showMessageDialog(this,"Error al guardar cliente: " + e.getMessage());
         }
     }//GEN-LAST:event_btnGuardarClienteActionPerformed
 

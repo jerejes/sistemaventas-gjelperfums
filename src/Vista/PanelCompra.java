@@ -1,11 +1,16 @@
 package Vista;
 
 import dao.CompraDAO;
+import dao.DetaleCompraDAO;
 import java.awt.Frame;
+import javax.swing.JOptionPane;
 import render.Estilo;
 import javax.swing.SwingUtilities;
+import modelo.Compra;
+import static reportes.reportePDF.generar;
 public class PanelCompra extends javax.swing.JPanel {
     private static final CompraDAO comdao = new CompraDAO();
+    private static final DetaleCompraDAO detalleDao = new DetaleCompraDAO();
     public PanelCompra() {
         initComponents();
         actualizarTabla();
@@ -22,6 +27,7 @@ public class PanelCompra extends javax.swing.JPanel {
         jPanel5 = new javax.swing.JPanel();
         btnBuscarCompra = new javax.swing.JButton();
         btnNuevaCompra = new javax.swing.JButton();
+        btndetalle = new javax.swing.JButton();
         jLabel3 = new javax.swing.JLabel();
         txtbuscarcompra = new javax.swing.JTextField();
         jPanel7 = new javax.swing.JPanel();
@@ -61,9 +67,14 @@ public class PanelCompra extends javax.swing.JPanel {
         btnNuevaCompra.setForeground(new java.awt.Color(255, 255, 255));
         btnNuevaCompra.setText(" Compra");
         btnNuevaCompra.setMinimumSize(new java.awt.Dimension(142, 10));
-        btnNuevaCompra.setPreferredSize(new java.awt.Dimension(150, 12));
+        btnNuevaCompra.setPreferredSize(new java.awt.Dimension(120, 12));
         btnNuevaCompra.addActionListener(this::btnNuevaCompraActionPerformed);
         jPanel5.add(btnNuevaCompra, java.awt.BorderLayout.LINE_END);
+
+        btndetalle.setText("Detalle");
+        btndetalle.setPreferredSize(new java.awt.Dimension(100, 30));
+        btndetalle.addActionListener(this::btndetalleActionPerformed);
+        jPanel5.add(btndetalle, java.awt.BorderLayout.CENTER);
 
         jPanel3.add(jPanel5, java.awt.BorderLayout.LINE_END);
 
@@ -73,7 +84,7 @@ public class PanelCompra extends javax.swing.JPanel {
         jLabel3.setMinimumSize(new java.awt.Dimension(200, 18));
         jPanel3.add(jLabel3, java.awt.BorderLayout.PAGE_START);
 
-        txtbuscarcompra.setPreferredSize(new java.awt.Dimension(40, 50));
+        txtbuscarcompra.setPreferredSize(new java.awt.Dimension(30, 50));
         txtbuscarcompra.addActionListener(this::txtbuscarcompraActionPerformed);
         jPanel3.add(txtbuscarcompra, java.awt.BorderLayout.CENTER);
 
@@ -180,11 +191,28 @@ public class PanelCompra extends javax.swing.JPanel {
         tblgestioncompras.setModel(comdao.comprasrealizadas(txtbuscarcompra.getText()));
     }//GEN-LAST:event_btnBuscarCompraActionPerformed
 
-
+    private void btndetalleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btndetalleActionPerformed
+        int seleccion = tblgestioncompras.getSelectedRow();
+        if(seleccion == -1)
+        {
+            JOptionPane.showMessageDialog(this, "Seleccione una compra para ver el detalle",
+                    "Detalle", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        int aceptar = JOptionPane.showConfirmDialog(null,"Ver Detalle","Detalle",JOptionPane.YES_NO_OPTION);
+        if(aceptar == JOptionPane.YES_OPTION)
+        {
+            String num_serie = tblgestioncompras.getValueAt(seleccion,0).toString();
+            Compra compra = detalleDao.detalle_Compra(num_serie);
+            generar(compra, "BOLETA DE COMPRA DE PRODUCTOS");
+        }
+        
+    }//GEN-LAST:event_btndetalleActionPerformed
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBuscarCompra;
     private javax.swing.JButton btnEliminarCliente;
     private javax.swing.JButton btnNuevaCompra;
+    private javax.swing.JButton btndetalle;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JPanel jPanel1;

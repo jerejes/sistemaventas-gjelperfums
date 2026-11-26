@@ -1,8 +1,9 @@
 package Vista;
 import dao.EmpleadoDao;
-import java.awt.Color;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import javax.swing.JOptionPane;
+import modelo.Empleado;
 import render.Estilo;
 
 public class PanelEmpledos extends javax.swing.JPanel {
@@ -27,7 +28,13 @@ public class PanelEmpledos extends javax.swing.JPanel {
      btnEliminarEmpleado.setIcon(icono("/imagenes/trash.png", 20));
      btnmodificar.setIcon(icono("/imagenes/edit.png", 20));
       }
-
+    private void mostrarpanelregistroemp()
+    {
+        panelRegistroEmpleados1.setVisible(true);
+        btnEliminarEmpleado.setVisible(false);
+        btnmodificar.setVisible(false);
+        btnAgregarEmpleado.setVisible(false);  
+    }
     public void actualizarTabla() {
         txtbuscar.setText("");
         tblmostrarempleados.setModel(empdao.buscarEmpleado(""));
@@ -114,6 +121,7 @@ public class PanelEmpledos extends javax.swing.JPanel {
         btnmodificar.setFont(new java.awt.Font("Segoe UI Symbol", 1, 14)); // NOI18N
         btnmodificar.setForeground(new java.awt.Color(255, 255, 255));
         btnmodificar.setText("Modificar");
+        btnmodificar.addActionListener(this::btnmodificarActionPerformed);
 
         btnAgregarEmpleado.setBackground(new java.awt.Color(0, 102, 102));
         btnAgregarEmpleado.setFont(new java.awt.Font("Segoe UI Symbol", 1, 14)); // NOI18N
@@ -204,6 +212,24 @@ public class PanelEmpledos extends javax.swing.JPanel {
     private void btnbuscarempActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnbuscarempActionPerformed
         tblmostrarempleados.setModel(empdao.buscarEmpleado(txtbuscar.getText()));
     }//GEN-LAST:event_btnbuscarempActionPerformed
+
+    private void btnmodificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnmodificarActionPerformed
+        int indice = tblmostrarempleados.getSelectedRow();
+        if(indice == -1)
+        {
+            JOptionPane.showMessageDialog(this,"Seleccione un empleado de la tabla");
+            return;
+        }
+        int modific = JOptionPane.showConfirmDialog(this,"Seguro que desea modificar",
+                "Modificar",JOptionPane.YES_NO_OPTION);
+        if(modific == JOptionPane.YES_OPTION)
+        {
+           String numSerieEmp =tblmostrarempleados.getValueAt(indice,0).toString();
+           Empleado emp = empdao.obtenerempleado(numSerieEmp);
+           panelRegistroEmpleados1.activarModificacion(emp);
+           mostrarpanelregistroemp();
+        }
+    }//GEN-LAST:event_btnmodificarActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

@@ -8,13 +8,16 @@ import javax.security.auth.callback.ConfirmationCallback;
 public class panelRegistroProveedores extends javax.swing.JPanel {
     
     private final ProveedorDAO daoprov = new ProveedorDAO();
-    
+    private boolean modificarProv = false;
+    private int codProv;
     public panelRegistroProveedores() {
         initComponents();
         btnguardarprove.setIcon(icono("/imagenes/finalizarcompra.png", 20));
         btnLimpiar.setIcon(icono("/imagenes/Limpiar.png", 20));
 
     }
+    
+    
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
@@ -132,6 +135,27 @@ public class panelRegistroProveedores extends javax.swing.JPanel {
 
         add(jPanel1, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
+    public void modificarProveedor(Proveedor prov)
+    {
+        modificarProv = true;
+        codProv = prov.getCodProveedor();
+        llenardatos(prov);
+    }
+    public void activarRegistro()
+    {
+        modificarProv=false;
+    }
+    
+     public void llenardatos(Proveedor prov)
+    {
+        txtNomEmpresa.setText(prov.getNomEmpresa());
+        txtRucProv.setText(prov.getRuc());
+        txtavenida.setText(prov.getAvenida());
+        txtdistrito.setText(prov.getDistrito());
+        txtcalle.setText(prov.getCalle());
+        txttelef.setText(prov.getTelefono());
+        
+    }
     private javax.swing.ImageIcon icono(String ruta, int tam) {
         java.awt.Image img = new javax.swing.ImageIcon(getClass().getResource(ruta)).getImage();
         return new javax.swing.ImageIcon(img.getScaledInstance(tam, tam, java.awt.Image.SCALE_SMOOTH));
@@ -140,6 +164,7 @@ public class panelRegistroProveedores extends javax.swing.JPanel {
              int x = JOptionPane.showConfirmDialog(this, "¿Seguro que desea cerrar?", "CERRAR",
                     JOptionPane.YES_NO_OPTION);
             if (x == JOptionPane.YES_OPTION) {
+                activarRegistro();
                 setVisible(false);
                 limpiarCampos();
             }
@@ -184,45 +209,55 @@ public class panelRegistroProveedores extends javax.swing.JPanel {
             return;
         }
         Proveedor prov = new Proveedor(nombre, ruc, telefono, calle, avenida, distrito, "ACTIVO");
-        String existente =daoprov.existeprov(prov);
-        if (existente.equals("ruc"))
+        try
         {
-            JOptionPane.showMessageDialog(null,"Error Ruc existente ","Campo repetido"
-            ,JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        else if (existente.equals("telef"))
-        {
-            JOptionPane.showMessageDialog(null, "Error Telefono existente ",
-                    "Campo repetido",JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        else if (existente.equals("nombre")) 
-        {
-            JOptionPane.showMessageDialog(null, "Error El nombre de la Empresa ya existe"
-            ,"Campo repetido" ,JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        else
-        {
-            try {
-                daoprov.insertarproveedor(prov);
-                limpiarCampos();
-                JOptionPane.showMessageDialog(
-                        this, "Proveedor registrado correctamente."
-                );
-                PanelProveedores panel = (PanelProveedores) 
-                        javax.swing.SwingUtilities.getAncestorOfClass(
-                        PanelProveedores.class, this );
-                if (panel != null) {
-                    panel.actualizarTabla();
-                }
-            } catch (SQLException e) 
+            int i = modificarProv ? codProv : 0;
+            String existente = daoprov.existeprov(prov, i);
+
+            if (existente.equals("ruc"))
             {
-                JOptionPane.showMessageDialog(this, "Error al registrar proveedor: " + e.getMessage(),
-                        "Error", JOptionPane.ERROR_MESSAGE
-                );
+                JOptionPane.showMessageDialog(this, "Error: el RUC ya existe",
+                        "Campo repetido", JOptionPane.WARNING_MESSAGE);
+                return;
             }
+            else if (existente.equals("telef"))
+            {
+                JOptionPane.showMessageDialog(this, "Error: el teléfono ya existe",
+                        "Campo repetido", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            else if (existente.equals("nombre"))
+            {
+                JOptionPane.showMessageDialog(this, "Error: el nombre de la empresa ya existe",
+                        "Campo repetido", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            if (!modificarProv)
+            {
+                daoprov.insertarproveedor(prov);
+                JOptionPane.showMessageDialog(this, "Proveedor registrado correctamente.");
+            }
+            else
+            {
+                prov.setCodProveedor(i);
+                daoprov.modificarProveedor(prov);
+                JOptionPane.showMessageDialog(this, "Proveedor modificado correctamente.");
+            }
+
+            limpiarCampos();
+            activarRegistro();
+            PanelProveedores panel = (PanelProveedores)
+                    javax.swing.SwingUtilities.getAncestorOfClass(PanelProveedores.class, this);
+            if (panel != null) {
+                panel.actualizarTabla();
+            }
+            setVisible(false);
+        }
+        catch (SQLException e)
+        {
+            JOptionPane.showMessageDialog(this, "Error al guardar proveedor: " + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnguardarproveActionPerformed
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed

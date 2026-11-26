@@ -22,7 +22,8 @@ public class BotonRedondeado extends JButton{
 
         // al pasar el mouse: rosa redondeado
         if (getModel().isRollover()) {
-            g2.setColor(new Color(255, 77, 141));
+            g2.setColor(new Color(255,0,102));
+            
             g2.fillRoundRect(8, 2, getWidth() - 16, getHeight() - 4, radio, radio);
         }
 
@@ -31,3 +32,4 @@ public class BotonRedondeado extends JButton{
     }
 
 }
+//255, 77, 141

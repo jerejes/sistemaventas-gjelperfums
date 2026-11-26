@@ -5,14 +5,19 @@ import dao.EmpleadoDao;
 import java.awt.Color;
 import javax.swing.JOptionPane;
 import java.time.*;
+import java.util.Date;
 import javax.swing.JTextField;
 import static javax.swing.SwingUtilities.getAncestorOfClass;
+import modelo.Cliente;
 import modelo.Empleado;
 
 public class PanelRegistroEmpleados extends javax.swing.JPanel {
-    private final EmpleadoDao dao = new EmpleadoDao();
-    
-    public PanelRegistroEmpleados() {
+    private final EmpleadoDao empdao = new EmpleadoDao();
+    private boolean modificaremp = false;
+    private int codemp;
+
+    public PanelRegistroEmpleados() 
+    {
      initComponents();
      fondoJdatechoser(txtFecNac);
      fondoJdatechoser(txtFecingreso);
@@ -20,16 +25,50 @@ public class PanelRegistroEmpleados extends javax.swing.JPanel {
      btnLimpiaremp.setIcon(icono("/imagenes/Limpiar.png", 20));
 
     cmbcargo.setModel(new javax.swing.DefaultComboBoxModel<>(
-     new String[]{"Supervisor", "Almacenero", "Vendedor"}));
+     new String[]{"SUPERVISOR", "ALMACENERO", "VENDEDOR"}));
     
      if (!Beans.isDesignTime()) 
      {
-     cmbsupervisor.setModel(dao.listarSupervisores());
+     cmbsupervisor.setModel(empdao.listarSupervisores());
      }
     txtFecNac.setMaxSelectableDate(new java.util.Date());
     cmbcargo.addActionListener(e -> actualizarSupervisor());
     actualizarSupervisor();
     btnLimpiaremp.addActionListener(e -> limpiar());
+    }
+    
+    public void activarModificacion(Empleado emp)
+    {
+        modificaremp = true;
+        codemp = emp.getCodPersona();
+        cmbsupervisor.setModel(empdao.listarSupervisores(codemp));   
+        cargarCliente(emp);
+    }
+
+    public void activarRegistro() 
+    {
+        modificaremp = false;
+    }
+    public void cargarCliente(Empleado emp) 
+    {
+        txtNombre.setText(emp.getNombre());
+        txtApellido.setText(emp.getApellido());
+        txtCorreo.setText(emp.getCorreo());
+        txtDireccion.setText(emp.getDireccion());
+        txtDni.setText(emp.getDni());
+        txttelf.setText(emp.getTelefono());
+        Date fechanac = java.sql.Date.valueOf(emp.getFechanac());
+        Date fechaing = java.sql.Date.valueOf(emp.getFechaIngreso());
+        txtFecNac.setDate(fechanac);
+        txtFecingreso.setDate(fechaing);
+        cmbcargo.setSelectedItem(emp.getCargo());
+        if (emp.getSupervisor() != null) {
+            cmbsupervisor.setSelectedItem(emp.getSupervisor());
+        } else {
+            cmbsupervisor.setSelectedIndex(-1);   // ninguno seleccionado
+        }
+       
+        
     }
     private void fondoJdatechoser(JDateChooser jd)
     {
@@ -53,7 +92,7 @@ public class PanelRegistroEmpleados extends javax.swing.JPanel {
     }
     private void actualizarSupervisor() 
     {
-    boolean esSupervisor = "Supervisor".equals(cmbcargo.getSelectedItem());
+    boolean esSupervisor = "SUPERVISOR".equals(cmbcargo.getSelectedItem());
     jLabel9.setVisible(!esSupervisor);          // la etiqueta "supervisor"
     cmbsupervisor.setVisible(!esSupervisor);    // el combo
     }
@@ -227,12 +266,14 @@ public class PanelRegistroEmpleados extends javax.swing.JPanel {
         return new javax.swing.ImageIcon(img.getScaledInstance(tam, tam, java.awt.Image.SCALE_SMOOTH));
     }
     private void btnCerrarempleadoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarempleadoActionPerformed
-       int x = JOptionPane.showConfirmDialog(this, "¿Seguro que desea cerrar?", "CERRAR",
+        int x = JOptionPane.showConfirmDialog(this, "¿Seguro que desea cerrar?", "CERRAR",
                 JOptionPane.YES_NO_OPTION);
         if (x == JOptionPane.YES_OPTION) {
+            activarRegistro();
             setVisible(false);
             limpiar();
-        }
+    }
+        
     }//GEN-LAST:event_btnCerrarempleadoActionPerformed
     private void btnguardarempActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnguardarempActionPerformed
        
@@ -299,7 +340,7 @@ public class PanelRegistroEmpleados extends javax.swing.JPanel {
 
         Empleado supervisor = null;
 
-        if (!"Supervisor".equals(cargo)) 
+        if (!"SUPERVISOR".equals(cargo)) 
         {
             supervisor = (Empleado) cmbsupervisor.getSelectedItem();
             if (supervisor == null) 
@@ -313,47 +354,68 @@ public class PanelRegistroEmpleados extends javax.swing.JPanel {
         }
         Empleado emp = new Empleado(dni, correo, nombre, apellido,telefono,
         direccion, fechaNac,  fechaIngreso, supervisor,cargo, "ACTIVO");
-        String existe = dao.existe(emp);
-        if (existe.equals("dni"))
-        {
-            JOptionPane.showMessageDialog(null,"El Dni ya existe","ERROR",
-                    JOptionPane.WARNING_MESSAGE);
-        }
-        else if (existe.equals("correo"))
-        {
-            JOptionPane.showMessageDialog(null, "El Correo ya existe", "ERROR",
-                    JOptionPane.WARNING_MESSAGE);
-        }
-        else if (existe.equals("telefono"))
-        {
-            JOptionPane.showMessageDialog(null, "El telefono ya existe", "ERROR",
-                    JOptionPane.WARNING_MESSAGE);
-        }
-        else
-        {
-            try
-            {
-                dao.insertarEmpleado(emp);
-                JOptionPane.showMessageDialog(this,
-                        "Empleado registrado correctamente.",
-                        "Registro exitoso", JOptionPane.INFORMATION_MESSAGE);
-                
-                cmbsupervisor.setModel(dao.listarSupervisores());
-                PanelEmpledos panel = (PanelEmpledos)getAncestorOfClass(
-                        PanelEmpledos.class, this);
-                if (panel != null) {
-                    panel.actualizarTabla();
-                }
-                limpiar();
-                
-
-            } catch (java.sql.SQLException e) 
-            {
-                JOptionPane.showMessageDialog(this,
-                        "No se pudo registrar el empleado.\n" + e.getMessage(),
-                        "Error al registrar", JOptionPane.ERROR_MESSAGE);
-            }
         
+        try
+        {
+            int i = modificaremp ? codemp : 0 ;
+            String existe = empdao.existe(emp,i);
+            
+            if (existe.equals("dni"))
+            {
+                JOptionPane.showMessageDialog(null,"El Dni ya existe","ERROR",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            else if (existe.equals("correo"))
+            {
+                JOptionPane.showMessageDialog(null, "El Correo ya existe", "ERROR",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            else if (existe.equals("telefono"))
+            {
+                JOptionPane.showMessageDialog(null, "El telefono ya existe", "ERROR",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            if(!modificaremp)
+            {
+                    empdao.insertarEmpleado(emp);
+                    JOptionPane.showMessageDialog(this,"Empleado registrado correctamente.",
+                            "Registro exitoso", JOptionPane.INFORMATION_MESSAGE);
+                    PanelEmpledos panel = (PanelEmpledos)getAncestorOfClass(
+                            PanelEmpledos.class, this);
+                    if (panel != null) {
+                        panel.actualizarTabla();
+                    }
+                    limpiar();
+            }
+            else
+            {
+                    if (!"SUPERVISOR".equals(cargo) && empdao.contarSubordinados(i) > 0)
+                    {
+                        JOptionPane.showMessageDialog(this,"Este supervisor tiene empleados a su cargo.\n"
+                          + "Reasigne esos empleados antes de cambiarle el cargo.",
+                            "No se puede modificar", JOptionPane.WARNING_MESSAGE);
+                        return;
+                    }
+                    emp.setCodPersona(i);
+                    empdao.modificarEmpleado(emp);
+                    JOptionPane.showMessageDialog(this, "Empleado modificado correctamente.");
+            }
+            cmbsupervisor.setModel(empdao.listarSupervisores());  
+            activarRegistro();
+            limpiar();
+            PanelEmpledos panel = (PanelEmpledos) getAncestorOfClass(
+                    PanelEmpledos.class, this);
+            if (panel != null) {
+                panel.actualizarTabla();
+            }
+            setVisible(false);
+        }
+        catch(Exception x)
+        {
+            JOptionPane.showMessageDialog(this,"Error al registrar el empleado: " + x.getMessage());
         }
     }//GEN-LAST:event_btnguardarempActionPerformed
     private void btnLimpiarempActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarempActionPerformed

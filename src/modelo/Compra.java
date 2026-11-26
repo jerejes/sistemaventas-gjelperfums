@@ -1,5 +1,6 @@
 package modelo;
 import dao.DetaleCompraDAO;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import javax.swing.table.DefaultTableModel;
@@ -9,7 +10,8 @@ public class Compra {
     private String tipoPago;
     private LocalDate fechaCompra;
     private String estadoCompra;
-    private Proveedor proveedor;     
+    private Proveedor proveedor;    
+    private double total =0; 
     private ArrayList <compraproducto>listaDetalleCompra= new ArrayList<>();     
     public Compra() {}
     public Compra(int codCompra, String numserie,String tipoPago, LocalDate fechaCompra, String estadoCompra, Proveedor proveedor) 
@@ -27,7 +29,13 @@ public class Compra {
         this.estadoCompra = estadoCompra;
         this.proveedor = proveedor;
     }
-    
+
+    public double getTotal() {
+        return total;
+    }
+    public void setTotal(double total) {
+        this.total = total;
+    }
     public String getNumserie() {
         return numserie;
     }
@@ -55,15 +63,16 @@ public class Compra {
     public void setListaDetalleCompra(ArrayList<compraproducto> listaDetalleCompra) {
         this.listaDetalleCompra = listaDetalleCompra;
     }
-
+    
     public DefaultTableModel mostrar ()
     {
        String [] titulos = {"N°serie","Nombre","Tipo","Precio","Cantidad","Sub Total"};
        
        DefaultTableModel modelotabla = new DefaultTableModel(null,titulos);
-       
+       total = 0;
        for(compraproducto x : listaDetalleCompra)
        {
+           total += x.getCantidad() * x.getPrecioUnitario();
            modelotabla.addRow(x.DatosTabla());
        }
        
@@ -73,8 +82,8 @@ public class Compra {
     public void eliminar (compraproducto compra)
     {
        listaDetalleCompra.remove(compra);
+       total -= compra.getCantidad()*compra.getPrecioUnitario();
     }
-    
     public boolean agregar(compraproducto nuevo)
     {
 
