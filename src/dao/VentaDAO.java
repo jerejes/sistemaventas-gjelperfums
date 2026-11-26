@@ -10,6 +10,10 @@ import javax.swing.JOptionPane;
 import modelo.Venta;
 import conexionSqlServer.conexion;
 import javax.swing.table.DefaultTableModel;
+import modelo.Accesorio;
+import modelo.Cliente;
+import modelo.Empleado;
+import modelo.Producto;
 import modelo.seccion;
 public class VentaDAO 
 {
@@ -188,6 +192,52 @@ public class VentaDAO
                         + p.getProducto().getNomProd());
             }
         }
+    }
+    public Venta detalle_Venta(String numSerie) {
+        if (numSerie == null || numSerie.isBlank()) {
+            return null;
+        }
+        String sql = "SELECT * FROM VENTAS.VW_DETALLE_VENTA WHERE num_serie = ?";
+        Venta venta = null;
+
+        try (Connection cn = conexion.getConnection(); PreparedStatement ps = cn.prepareStatement(sql)) {
+            ps.setString(1, numSerie);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    if (venta == null) {
+                        Cliente cli = new Cliente();
+                        cli.setNombre(rs.getString("nombre_cliente"));
+                        cli.setApellido(rs.getString("apellido_cliente"));
+                        cli.setDni(rs.getString("dni_cliente"));
+
+                        Empleado emp = new Empleado();
+                        emp.setNombre(rs.getString("nombre_vendedor"));
+                        emp.setApellido(rs.getString("apellido_vendedor"));
+
+                        venta = new Venta();
+                        venta.setCodventa(rs.getInt("cod_venta"));
+                        venta.setNumserie(rs.getString("num_serie"));
+                        venta.setFechaventa(rs.getDate("fecha_venta").toLocalDate());
+                        venta.setEstado(rs.getString("estado"));
+                        venta.setTipoPago(rs.getString("tipo_pago"));
+                        venta.setCliente(cli);
+                        venta.setEmpleado(emp);
+                    }
+
+                    Producto pro = new Accesorio();   // contenedor: la boleta solo usa serie y nombre
+                    pro.setCodProducto(rs.getInt("cod_producto"));
+                    pro.setNumSerie(rs.getString("serie_producto"));
+                    pro.setNomProd(rs.getString("nom_prod"));
+
+                    venta.getListdetalleprod().add(new VentaProducto(pro, venta,
+                            rs.getInt("cantidad"), rs.getDouble("precio_unitario")));
+                }
+            }
+        } catch (SQLException x) {
+            JOptionPane.showMessageDialog(null,
+                    "Error al mostrar el detalle de la venta: " + x.getMessage());
+        }
+        return venta;
     }
 }
 

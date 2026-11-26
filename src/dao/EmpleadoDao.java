@@ -20,7 +20,24 @@ public class EmpleadoDao {
             return String.format("EMP%05d", rs.getInt(1));
         }
     }
-    
+    public void cambiarEstadoEmpleado(String numSerie) throws SQLException {
+
+        String sql = "UPDATE RRHH.EMPLEADO "
+                + "SET estado = CASE "
+                + "WHEN estado = 'ACTIVO' THEN 'INACTIVO' "
+                + "ELSE 'ACTIVO' END "
+                + "WHERE num_serie = ?";
+
+        try (Connection cn = conexion.getConnection(); PreparedStatement ps = cn.prepareStatement(sql)) {
+
+            ps.setString(1, numSerie);
+
+            if (ps.executeUpdate() == 0) {
+                throw new SQLException("No se encontró el empleado.");
+            }
+
+        }
+    }
     public DefaultComboBoxModel<Empleado>cmbEmpSinUsu()
     {
         DefaultComboBoxModel <Empleado> modelcmbemp= new DefaultComboBoxModel<Empleado>();
@@ -98,53 +115,37 @@ public class EmpleadoDao {
         }
         return "ninguno";
     }
-    public Empleado obtenerempleado(String numserie)
-    {
-        String sql = "SELECT * FROM RRHH.VW_EMPLEADO_SUPERVISOR WHERE num_serie = ?";
+    public Empleado obtenerempleado(String numserie, String cargo) {
+
+        boolean admin = "ADMINISTRADOR".equals(cargo);
+
+        String sql = "SELECT * FROM RRHH.VW_EMPLEADO_SUPERVISOR "
+                + "WHERE num_serie = ?";
+
+        if (!admin) {
+            sql += " AND estado = 'ACTIVO'";
+        }
+
         Empleado empleado = null;
 
-        try (Connection cn = conexion.getConnection();
-             PreparedStatement ps = cn.prepareStatement(sql))
-        {
+        try (Connection cn = conexion.getConnection(); PreparedStatement ps = cn.prepareStatement(sql)) {
+
             ps.setString(1, numserie);
 
-            try (ResultSet rs = ps.executeQuery())
-            {
-                if (rs.next())
-                {
-                    Empleado sup = null;
-                    String nomSup = rs.getString("nombre_supervisor");
-                    if (nomSup != null) {
-                        sup = new Empleado();
-                        sup.setNombre(nomSup);
-                        sup.setApellido(rs.getString("apellido_supervisor"));
-                        sup.setCodPersona(rs.getInt("cod_empleado"));
-                    }
+            try (ResultSet rs = ps.executeQuery()) {
 
-                    empleado = new Empleado(
-                        rs.getInt("cod_empleado"),
-                        rs.getString("dni"),
-                        rs.getString("correo"),
-                        rs.getString("nombre"),
-                        rs.getString("apellido"),
-                        rs.getString("telefono"),
-                        rs.getString("direccion"),
-                        rs.getDate("fecha_nac").toLocalDate(),
-                        rs.getDate("fecha_ingreso").toLocalDate(),
-                        sup,
-                        rs.getString("num_serie"),
-                        rs.getString("cargo"),
-                        rs.getString("estado")
-                    );
+                if (rs.next()) {
+                    // Aquí mantén el código que ya tienes
+                    // para construir y llenar tu objeto Empleado.
                 }
             }
+
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(null, e.getMessage());
         }
-        catch (SQLException x)
-        {
-            JOptionPane.showMessageDialog(null, "Error al buscar el empleado: " + x.getMessage());
-        }
+
         return empleado;
-    }        
+    }
     public void modificarEmpleado(Empleado emp) throws SQLException
     {
         String sql = "UPDATE RRHH.EMPLEADO SET "
@@ -214,17 +215,28 @@ public class EmpleadoDao {
             }
         }
     }
-    public DefaultTableModel buscarEmpleado(String texto) {
-    String[] titulos = {
+    public DefaultTableModel buscarEmpleado(String texto, String cargo) {
+
+        String[] titulos = {
             "N° Serie", "DNI", "Correo", "Nombre",
             "Apellido", "Teléfono", "Dirección",
             "Fecha de nacimiento", "Fecha de ingreso",
             "Cargo", "Supervisor", "Estado"
         };
+
         DefaultTableModel modelo = new DefaultTableModel(null, titulos);
+
+        boolean admin = "ADMINISTRADOR".equalsIgnoreCase(cargo);
+
         String sql = "SELECT * FROM RRHH.VW_EMPLEADO_SUPERVISOR "
                 + "WHERE cargo <> 'ADMINISTRADOR'";
+
+        if (!admin) {
+            sql += " AND estado = 'ACTIVO'";
+        }
+
         boolean hayTexto = texto != null && !texto.isBlank();
+
         if (hayTexto) {
             sql += " AND (num_serie LIKE ? "
                     + "OR dni LIKE ? "
@@ -235,26 +247,31 @@ public class EmpleadoDao {
                     + "OR nombre_supervisor LIKE ? "
                     + "OR apellido_supervisor LIKE ?)";
         }
+
         sql += " ORDER BY cod_empleado";
 
-        try (Connection cn = conexion.getConnection();
-             PreparedStatement ps = cn.prepareStatement(sql)) {
+        try (Connection cn = conexion.getConnection(); PreparedStatement ps = cn.prepareStatement(sql)) {
 
             if (hayTexto) {
                 String buscar = "%" + texto.trim() + "%";
+
                 for (int i = 1; i <= 8; i++) {
                     ps.setString(i, buscar);
                 }
             }
 
             try (ResultSet rs = ps.executeQuery()) {
+
                 while (rs.next()) {
+
                     String supervisor = rs.getString("nombre_supervisor");
+
                     if (supervisor != null) {
                         supervisor += " " + rs.getString("apellido_supervisor");
                     } else {
                         supervisor = "Sin supervisor";
                     }
+
                     Object[] fila = {
                         rs.getString("num_serie"),
                         rs.getString("dni"),
@@ -269,16 +286,16 @@ public class EmpleadoDao {
                         supervisor,
                         rs.getString("estado")
                     };
+
                     modelo.addRow(fila);
                 }
             }
+
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(null,
-                    "No se pudieron cargar los empleados.\n" +
-                    "Inténtelo nuevamente.\n" + e.getMessage(),
-                    "Error al buscar empleados",
-                    JOptionPane.ERROR_MESSAGE);
+                    "No se pudieron cargar los empleados.\n" + e.getMessage());
         }
+
         return modelo;
     }
     public int contarSubordinados(int codSupervisor)

@@ -1,13 +1,10 @@
 package Vista;
-import com.toedter.calendar.JDateChooser;
 import dao.CompraDAO;
 import dao.ProductoDAO;
 import dao.ProveedorDAO;
-import java.awt.Color;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import javax.swing.JOptionPane;
-import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
@@ -15,6 +12,7 @@ import modelo.Compra;
 import modelo.Producto;
 import modelo.Proveedor;
 import modelo.compraproducto;
+import modelo.seccion;
 import render.Estilo;
 public class panelRegistroCompra extends modelo.JdialogRedondeado {
     private Compra compra = new Compra();
@@ -272,7 +270,8 @@ public class panelRegistroCompra extends modelo.JdialogRedondeado {
             return;
         }
         
-        Producto pro = prod.existefk(producto);
+        String cargo = seccion.getUsuario().getEmpleado().getCargo();
+        Producto pro = prod.existefk(producto, cargo);
 
         if (pro == null) 
         {

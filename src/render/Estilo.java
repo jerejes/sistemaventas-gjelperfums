@@ -57,7 +57,6 @@ public static void aplicar(JTable tabla) {
         }
     });
 
-    // Celdas
     tabla.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
         @Override
         public Component getTableCellRendererComponent(
@@ -74,12 +73,30 @@ public static void aplicar(JTable tabla) {
             setForeground(TEXTO);
             setFont(new Font("Segoe UI", Font.PLAIN, 13));
 
-            if ("Estado".equals(t.getColumnName(columna)) && valor != null) {
+            String nombreColumna = t.getColumnName(columna);
+
+            // Estado del registro
+            if ("Estado".equals(nombreColumna) && valor != null) {
+
                 boolean activo = "ACTIVO".equals(valor.toString());
 
                 setForeground(activo
                         ? new Color(0, 145, 100)
                         : new Color(210, 55, 65));
+
+                setFont(getFont().deriveFont(Font.BOLD));
+            }
+
+            // Estado del stock
+            if ("Stock".equals(nombreColumna) && valor != null) {
+
+                int stock = Integer.parseInt(valor.toString());
+
+                if (stock <= 10) {
+                    setForeground(new Color(210, 55, 65));
+                } else {
+                    setForeground(new Color(0, 145, 100));
+                }
 
                 setFont(getFont().deriveFont(Font.BOLD));
             }

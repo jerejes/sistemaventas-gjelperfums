@@ -29,7 +29,6 @@ public class formGeneral extends javax.swing.JFrame {
         lblcargo.setText(usuarioActual.getEmpleado().getCargo());
         lblimagenlogo.setIcon(icono("/imagenes/logo.png", 240,70));
         btnProductos.setIcon(icono("/imagenes/perfume.png", 20));
-        btnInfo.setIcon(icono("/imagenes/info.png", 20));
         btnVenta.setIcon(icono("/imagenes/shopping-cart.png", 20));
         btnEmpleados.setIcon(icono("/imagenes/id-badge-2.png", 20));
         btnProductos.setIcon(icono("/imagenes/perfume.png", 20));
@@ -59,7 +58,7 @@ public class formGeneral extends javax.swing.JFrame {
             ocultar(btnUsuarios);
             break;
         case "VENDEDOR":
-            ocultar(btnUsuarios, btnEmpleados, btnProveedores, btnCompra, btnInventario);
+            ocultar(btnUsuarios, btnEmpleados, btnProveedores, btnCompra,btnProductos);
             break;
         case "ALMACENERO":
             ocultar(btnUsuarios, btnEmpleados, btnClientes, btnVenta);
@@ -166,7 +165,6 @@ public class formGeneral extends javax.swing.JFrame {
         lblnombre = new javax.swing.JLabel();
         lblcargo = new javax.swing.JLabel();
         plbotones = new javax.swing.JPanel();
-        btnInfo = new modelo.BotonRedondeado();
         btnVenta = new modelo.BotonRedondeado();
         btnProductos = new modelo.BotonRedondeado();
         btnCompra = new modelo.BotonRedondeado();
@@ -254,13 +252,6 @@ public class formGeneral extends javax.swing.JFrame {
         plbotones.setBackground(new java.awt.Color(0, 0, 0));
         plbotones.setLayout(new java.awt.GridLayout(9, 0));
 
-        btnInfo.setBackground(new java.awt.Color(0, 0, 0));
-        btnInfo.setFont(new java.awt.Font("Swis721 Cn BT", 1, 18)); // NOI18N
-        btnInfo.setForeground(new java.awt.Color(255, 255, 255));
-        btnInfo.setText("Información");
-        btnInfo.setBorder(null);
-        plbotones.add(btnInfo);
-
         btnVenta.setBackground(new java.awt.Color(0, 0, 0));
         btnVenta.setFont(new java.awt.Font("Swis721 Cn BT", 1, 18)); // NOI18N
         btnVenta.setForeground(new java.awt.Color(255, 255, 255));
@@ -314,6 +305,7 @@ public class formGeneral extends javax.swing.JFrame {
         btnInventario.setForeground(new java.awt.Color(255, 255, 255));
         btnInventario.setText("Inventario");
         btnInventario.setBorder(null);
+        btnInventario.addActionListener(this::btnInventarioActionPerformed);
         plbotones.add(btnInventario);
 
         btnUsuarios.setBackground(new java.awt.Color(0, 0, 0));
@@ -401,13 +393,16 @@ public class formGeneral extends javax.swing.JFrame {
         mostrarPanel(new panelUsuarios());
     }//GEN-LAST:event_btnUsuariosActionPerformed
 
+    private void btnInventarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInventarioActionPerformed
+        mostrarPanel(new panelInventario());
+    }//GEN-LAST:event_btnInventarioActionPerformed
+
     
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel Panellogo;
     private javax.swing.JButton btnClientes;
     private javax.swing.JButton btnCompra;
     private javax.swing.JButton btnEmpleados;
-    private javax.swing.JButton btnInfo;
     private javax.swing.JButton btnInventario;
     private javax.swing.JButton btnProductos;
     private javax.swing.JButton btnProveedores;

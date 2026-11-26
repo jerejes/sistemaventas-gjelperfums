@@ -11,16 +11,15 @@ public class Accesorio extends Producto {
         this.tipoAccesorio = tipoAccesorio;
         this.material = material;
     }
-    @Override
     public Object[] getDatosTabla() {
         return new Object[]{
             getNumSerie(),
             getNomProd(),
-            "Accesorio",
+            "Perfume",
             getPrecioUnitario(),
             getStockActual(),
-            getEstadoStock(),
-            getTipoAccesorio() + " - " + getMaterial()
+            getTipoAccesorio()+ " - " + getMaterial()+ " ml",
+            getEstado()
         };
     }
     public Accesorio(String nomProd, double precio, Inventario inventario,

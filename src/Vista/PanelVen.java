@@ -1,7 +1,10 @@
 package Vista;
 
 import dao.VentaDAO;
+import javax.swing.JOptionPane;
+import modelo.Venta;
 import render.Estilo;
+import reportes.reportePDF;
 
 public class PanelVen extends javax.swing.JPanel {
    public static final VentaDAO ventdao = new VentaDAO();
@@ -29,8 +32,6 @@ public class PanelVen extends javax.swing.JPanel {
         btnbuscar = new javax.swing.JButton();
         btndetalle = new javax.swing.JButton();
         btnagregar = new javax.swing.JButton();
-        jComboBox1 = new javax.swing.JComboBox<>();
-        jLabel3 = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
         txtbuscarventa = new javax.swing.JTextField();
@@ -65,6 +66,7 @@ public class PanelVen extends javax.swing.JPanel {
         btndetalle.setFont(new java.awt.Font("Segoe UI Symbol", 1, 14)); // NOI18N
         btndetalle.setForeground(new java.awt.Color(255, 255, 255));
         btndetalle.setText("Detalle");
+        btndetalle.addActionListener(this::btndetalleActionPerformed);
 
         btnagregar.setBackground(new java.awt.Color(0, 102, 102));
         btnagregar.setFont(new java.awt.Font("Segoe UI Symbol", 1, 14)); // NOI18N
@@ -73,41 +75,27 @@ public class PanelVen extends javax.swing.JPanel {
         btnagregar.setPreferredSize(new java.awt.Dimension(112, 26));
         btnagregar.addActionListener(this::btnagregarActionPerformed);
 
-        jComboBox1.setBackground(new java.awt.Color(255, 51, 102));
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-        jComboBox1.setPreferredSize(new java.awt.Dimension(110, 24));
-
-        jLabel3.setForeground(new java.awt.Color(0, 0, 0));
-        jLabel3.setText("Estado");
-
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
         jPanel3Layout.setHorizontalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, 92, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnbuscar, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btndetalle, javax.swing.GroupLayout.PREFERRED_SIZE, 128, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnagregar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jLabel3))
-                .addContainerGap(24, Short.MAX_VALUE))
+                .addGap(87, 87, 87)
+                .addComponent(btnbuscar, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btndetalle, javax.swing.GroupLayout.PREFERRED_SIZE, 128, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnagregar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(41, Short.MAX_VALUE))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
-                .addComponent(jLabel3)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addContainerGap(25, Short.MAX_VALUE)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnbuscar, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btndetalle, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnagregar, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(btnagregar, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap())
         );
 
@@ -121,6 +109,9 @@ public class PanelVen extends javax.swing.JPanel {
         jLabel2.setText(" Buscar");
         jPanel4.add(jLabel2, java.awt.BorderLayout.PAGE_START);
 
+        txtbuscarventa.setBackground(new java.awt.Color(255, 255, 255));
+        txtbuscarventa.setForeground(new java.awt.Color(0, 0, 0));
+        txtbuscarventa.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)));
         txtbuscarventa.setPreferredSize(new java.awt.Dimension(50, 50));
         jPanel4.add(txtbuscarventa, java.awt.BorderLayout.CENTER);
 
@@ -204,16 +195,30 @@ public class PanelVen extends javax.swing.JPanel {
         tblmostrarventas.setModel(ventdao.buscarVenta(txtbuscarventa.getText()));
     }//GEN-LAST:event_btnbuscarActionPerformed
 
+    private void btndetalleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btndetalleActionPerformed
+    int fila = tblmostrarventas.getSelectedRow();   // nombre real de tu tabla
+    if (fila == -1) {
+        JOptionPane.showMessageDialog(this, "Seleccione una venta de la tabla.");
+        return;
+    }
+    String numSerie = tblmostrarventas.getValueAt(fila, 0).toString();
+
+    Venta venta = new VentaDAO().detalle_Venta(numSerie);
+    if (venta == null) {
+        JOptionPane.showMessageDialog(this, "No se pudo cargar la venta.");
+        return;
+    }
+    reportePDF.generarVenta(venta, "BOLETA DE VENTA");
+    }//GEN-LAST:event_btndetalleActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnagregar;
     private javax.swing.JButton btnanular;
     private javax.swing.JButton btnbuscar;
     private javax.swing.JButton btndetalle;
-    private javax.swing.JComboBox<String> jComboBox1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;

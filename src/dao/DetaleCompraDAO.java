@@ -43,7 +43,7 @@ public class DetaleCompraDAO
                         compra.setEstadoCompra(rs.getString("estado"));
                         compra.setProveedor(prov);
                     }
-                    Producto pro = prodDao.existefk(rs.getString("serie_producto"));
+                    Producto pro = prodDao.obtenerProducto(rs.getString("serie_producto"));
                     compraproducto detalle = new compraproducto(compra, pro,
                     rs.getDouble("precio_compra"), rs.getInt("cantidad"));
 

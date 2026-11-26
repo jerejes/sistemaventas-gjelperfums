@@ -5,6 +5,7 @@ import dao.InventarioDAO;
 import dao.PerfumeDAO;
 import dao.ProductoDAO;
 import javax.swing.JOptionPane;
+import static javax.swing.SwingUtilities.getAncestorOfClass;
 import modelo.Accesorio;
 import modelo.Inventario;
 import modelo.Perfume;
@@ -13,7 +14,8 @@ public class PanelRegistroProductos extends javax.swing.JPanel {
     private final ProductoDAO dao = new ProductoDAO();
     private final PerfumeDAO daoper = new PerfumeDAO();
     private final AccesorioDAO daoasc = new AccesorioDAO();
-
+    private boolean modificarPro = false;
+    private int codPro;
 
     public PanelRegistroProductos() {
         initComponents();
@@ -27,6 +29,7 @@ public class PanelRegistroProductos extends javax.swing.JPanel {
         cmbgenero.removeAllItems();
         cmbgenero.addItem("Masculino");
         cmbgenero.addItem("Femenino");
+        btnlimpiar.addActionListener(e -> limpiar());
     }  
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -80,10 +83,10 @@ public class PanelRegistroProductos extends javax.swing.JPanel {
         jLabel15.setText("Precio Unitario(*)");
         jPanel1.add(jLabel15, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 220, -1, -1));
 
-        txtPrecioProd.setBackground(new java.awt.Color(51, 51, 51));
+        txtPrecioProd.setBackground(new java.awt.Color(255, 255, 255));
         txtPrecioProd.setFont(new java.awt.Font("Dubai", 1, 12)); // NOI18N
-        txtPrecioProd.setForeground(new java.awt.Color(255, 255, 255));
-        txtPrecioProd.setBorder(null);
+        txtPrecioProd.setForeground(new java.awt.Color(0, 0, 0));
+        txtPrecioProd.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)));
         jPanel1.add(txtPrecioProd, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 240, 140, 40));
 
         buttonGroup1.add(chkperfume);
@@ -103,10 +106,10 @@ public class PanelRegistroProductos extends javax.swing.JPanel {
         chkaccesorio.addActionListener(this::chkaccesorioActionPerformed);
         jPanel1.add(chkaccesorio, new org.netbeans.lib.awtextra.AbsoluteConstraints(250, 250, -1, -1));
 
-        txtNombreProd.setBackground(new java.awt.Color(51, 51, 51));
+        txtNombreProd.setBackground(new java.awt.Color(255, 255, 255));
         txtNombreProd.setFont(new java.awt.Font("Dubai", 1, 12)); // NOI18N
-        txtNombreProd.setForeground(new java.awt.Color(255, 255, 255));
-        txtNombreProd.setBorder(null);
+        txtNombreProd.setForeground(new java.awt.Color(0, 0, 0));
+        txtNombreProd.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)));
         jPanel1.add(txtNombreProd, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 170, 320, 40));
 
         jLabel10.setFont(new java.awt.Font("Dubai", 1, 12)); // NOI18N
@@ -134,10 +137,10 @@ public class PanelRegistroProductos extends javax.swing.JPanel {
         panelaccesorio.add(jLabel17);
         jLabel17.setBounds(0, 80, 57, 21);
 
-        txtmaterial.setBackground(new java.awt.Color(51, 51, 51));
+        txtmaterial.setBackground(new java.awt.Color(255, 255, 255));
         txtmaterial.setFont(new java.awt.Font("Dubai", 1, 12)); // NOI18N
-        txtmaterial.setForeground(new java.awt.Color(255, 255, 255));
-        txtmaterial.setBorder(null);
+        txtmaterial.setForeground(new java.awt.Color(0, 0, 0));
+        txtmaterial.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)));
         panelaccesorio.add(txtmaterial);
         txtmaterial.setBounds(0, 100, 140, 40);
 
@@ -147,10 +150,10 @@ public class PanelRegistroProductos extends javax.swing.JPanel {
         panelaccesorio.add(jLabel14);
         jLabel14.setBounds(0, 0, 92, 21);
 
-        txttipoac.setBackground(new java.awt.Color(51, 51, 51));
+        txttipoac.setBackground(new java.awt.Color(255, 255, 255));
         txttipoac.setFont(new java.awt.Font("Dubai", 1, 12)); // NOI18N
-        txttipoac.setForeground(new java.awt.Color(255, 255, 255));
-        txttipoac.setBorder(null);
+        txttipoac.setForeground(new java.awt.Color(0, 0, 0));
+        txttipoac.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)));
         panelaccesorio.add(txttipoac);
         txttipoac.setBounds(0, 30, 140, 40);
 
@@ -166,7 +169,6 @@ public class PanelRegistroProductos extends javax.swing.JPanel {
 
         txtcont_ml.setBackground(new java.awt.Color(51, 51, 51));
         txtcont_ml.setFont(new java.awt.Font("Dubai", 1, 12)); // NOI18N
-        txtcont_ml.setForeground(null);
         txtcont_ml.setBorder(null);
         panelperfume.add(txtcont_ml, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 30, 140, 40));
 
@@ -175,7 +177,6 @@ public class PanelRegistroProductos extends javax.swing.JPanel {
         jLabel18.setText("Genero(*)");
         panelperfume.add(jLabel18, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 80, 60, 20));
 
-        cmbgenero.setForeground(null);
         cmbgenero.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
         panelperfume.add(cmbgenero, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 100, 140, 40));
 
@@ -188,6 +189,44 @@ public class PanelRegistroProductos extends javax.swing.JPanel {
         java.awt.Image img = new javax.swing.ImageIcon(getClass().getResource(ruta)).getImage();
         return new javax.swing.ImageIcon(img.getScaledInstance(tam, tam, java.awt.Image.SCALE_SMOOTH));
     }
+    public void activarModificacion(Producto prod) {
+        modificarPro = true;
+        codPro = prod.getCodProducto();
+        chkperfume.setEnabled(false);
+        chkaccesorio.setEnabled(false);
+        cargarProducto(prod);
+    }
+
+    public void activarRegistro() {
+        modificarPro = false;
+        chkperfume.setEnabled(true);
+        chkaccesorio.setEnabled(true);
+        jLabel1.setText("NUEVO PRODUCTO");
+    }
+    public void cargarProducto(Producto pro) {
+        chkperfume.setEnabled(false);
+        chkaccesorio.setEnabled(false);
+        
+        txtNombreProd.setText(pro.getNomProd());
+        txtPrecioProd.setText(String.valueOf(pro.getPrecioUnitario()));
+        if (pro instanceof Perfume) {
+            Perfume perf = (Perfume) pro;
+            chkperfume.setSelected(true);
+            chkaccesorio.setSelected(false);
+            panelperfume.setVisible(true);
+            panelaccesorio.setVisible(false);
+            txtcont_ml.setText(String.valueOf(perf.getContMl()));
+            cmbgenero.setSelectedItem(perf.getGenero());
+        } else if (pro instanceof Accesorio) {
+            Accesorio asc = (Accesorio) pro;
+            chkaccesorio.setSelected(true);
+            chkperfume.setSelected(false);
+            panelperfume.setVisible(false);
+            panelaccesorio.setVisible(true);
+            txttipoac.setText(asc.getTipoAccesorio());
+            txtmaterial.setText(asc.getMaterial());
+        }
+    }
     private void chkperfumeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_chkperfumeActionPerformed
         panelperfume.setVisible(true);
         panelaccesorio.setVisible(false);
@@ -199,90 +238,116 @@ public class PanelRegistroProductos extends javax.swing.JPanel {
     }//GEN-LAST:event_chkaccesorioActionPerformed
 
     private void btncerrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btncerrarActionPerformed
-        setVisible(false);
+        int x = JOptionPane.showConfirmDialog(this, "¿Seguro que desea cerrar?", "CERRAR",
+                JOptionPane.YES_NO_OPTION);
+        if (x == JOptionPane.YES_OPTION) {
+            activarRegistro();
+            limpiar();
+            setVisible(false);
+        }
     }//GEN-LAST:event_btncerrarActionPerformed
     private void btnguardarprodActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnguardarprodActionPerformed
         Inventario inv = new InventarioDAO().obtener();
-        if (inv == null) {
+          
+        if (inv == null) 
+        {
             JOptionPane.showMessageDialog(this, "No hay un inventario registrado.");
             return;
         }
-        if (txtNombreProd.getText().trim().isEmpty()
-            || txtPrecioProd.getText().trim().isEmpty())
+        
+        String nombre = txtNombreProd.getText().trim();
+        
+        if (nombre.isEmpty() || txtPrecioProd.getText().trim().isEmpty()) 
         {
             JOptionPane.showMessageDialog(this, "Completa el nombre y el precio.");
-            return ;
+            return;
         }
-        try {
-            double precio = Double.parseDouble(txtPrecioProd.getText());
-            if (precio <= 0) {
-                JOptionPane.showMessageDialog(this, "El precio debe ser mayor que cero.");
-                return;
-            }
-            Producto pro;
-            if (chkperfume.isSelected()) 
-            {
-                if (!txtcont_ml.getText().trim().isEmpty()) {
-                    int ml = Integer.parseInt(txtcont_ml.getText().trim());
-                    try {
-                        String genero = cmbgenero.getSelectedItem().toString();
-                        pro = new Perfume(txtNombreProd.getText(), precio, inv, genero, ml);
-                        pro.setEstadoStock("ACTIVO");
-                        Perfume perf = (Perfume) pro;
-                        if (daoper.buscarproducto(perf)) 
-                        {
-                            JOptionPane.showMessageDialog(null, "producto existente");
-                            return;
-                        } else 
-                        {
-                            if (dao.insertarProducto(perf)) {
-                                JOptionPane.showMessageDialog(this, "Producto guardado: "
-                                        + perf.getNumSerie());
-                                limpiar();
-                            }
-                        }
-                    } catch (Exception x) {
-                        JOptionPane.showMessageDialog(this, "El contenido de ml debe ser numeros.");
-                    }
-                } else 
-                {
-                    JOptionPane.showMessageDialog(this, "Ingresa el contenido en ml.");
-                    return;
-                }
-            } 
-            else if (chkaccesorio.isSelected()) 
-            {
-                if (txttipoac.getText().isEmpty() || txtmaterial.getText().isEmpty()) {
-                    JOptionPane.showMessageDialog(this, "Completa el tipo y el material.");
-                    return;
-                }
-                pro = new Accesorio(txtNombreProd.getText(), precio, inv, txttipoac.getText(),
-                        txtmaterial.getText());
-                pro.setEstadoStock("ACTIVO");
-                Accesorio asc = (Accesorio) pro;
-                    if (daoasc.buscarproducto(asc)) 
-                    {
-                    JOptionPane.showMessageDialog(null, "producto existente");
-                    return;
-                     } 
-                    else 
-                    {
-                        if (dao.insertarProducto(pro)) 
-                        {
-                            JOptionPane.showMessageDialog(this, "Producto guardado: "
-                                    + pro.getNumSerie());
-                            limpiar();
-                        }
-                    }
-            } else 
-            {
-                JOptionPane.showMessageDialog(this, "Elige el tipo de producto.");
-                return;
-            }
-        } catch (Exception e)
+
+        double precio;
+        try 
+        {
+            precio = Double.parseDouble(txtPrecioProd.getText().trim());
+        } catch (NumberFormatException e) 
         {
             JOptionPane.showMessageDialog(this, "El precio solo debe ser números.");
+            return;
         }
+        if (precio <= 0) {
+            JOptionPane.showMessageDialog(this, "El precio debe ser mayor que cero.");
+            return;
+        }
+
+        Producto pro;
+        int excluir = modificarPro ? codPro : 0;
+        boolean existe;
+
+        if (chkperfume.isSelected()) 
+        {
+            int ml;
+            try 
+            {
+                ml = Integer.parseInt(txtcont_ml.getText().trim());
+            } catch (NumberFormatException e) {
+                JOptionPane.showMessageDialog(this, "El contenido en ml debe ser un número.");
+                return;
+            }
+            
+            Perfume perf = new Perfume(nombre, precio, inv,
+                    cmbgenero.getSelectedItem().toString(), ml);
+            existe = daoper.buscarproducto(perf, excluir);
+            pro = perf;
+        } 
+        else if (chkaccesorio.isSelected()) 
+        {
+            if (txttipoac.getText().trim().isEmpty() || txtmaterial.getText().trim().isEmpty()) 
+            {
+                JOptionPane.showMessageDialog(this, "Completa el tipo y el material.");
+                return;
+            }
+            
+            Accesorio asc = new Accesorio(nombre, precio, inv,
+                    txttipoac.getText().trim(), txtmaterial.getText().trim());
+            existe = daoasc.buscarproducto(asc, excluir);
+            pro = asc;
+        } 
+        else 
+        {
+            JOptionPane.showMessageDialog(this, "Elige el tipo de producto.");
+            return;
+        }
+
+        if (existe) 
+        {
+            JOptionPane.showMessageDialog(this, "Producto existente.");
+            return;
+        }
+
+        pro.setEstado("ACTIVO");
+
+        if (!modificarPro) {
+            if (!dao.insertarProducto(pro)) {
+                return;
+            }
+            JOptionPane.showMessageDialog(this, "Producto guardado: " + pro.getNumSerie());
+        }
+        else 
+        {
+            pro.setCodProducto(codPro);
+            if (!dao.modificarProducto(pro)) 
+            {
+                return;
+            }
+            JOptionPane.showMessageDialog(this, "Producto modificado correctamente.");
+        }
+        activarRegistro();
+        limpiar();
+        PanelProd panel = (PanelProd) getAncestorOfClass(PanelProd.class, this);
+        if (panel != null) {
+            panel.actualizarTabla();
+        }
+        setVisible(false);
+
+           
     }//GEN-LAST:event_btnguardarprodActionPerformed
     private void limpiar() {
         txtNombreProd.setText("");

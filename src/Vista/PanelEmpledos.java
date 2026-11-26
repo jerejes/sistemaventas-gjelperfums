@@ -2,8 +2,10 @@ package Vista;
 import dao.EmpleadoDao;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import java.sql.SQLException;
 import javax.swing.JOptionPane;
 import modelo.Empleado;
+import modelo.seccion;
 import render.Estilo;
 
 public class PanelEmpledos extends javax.swing.JPanel {
@@ -37,7 +39,9 @@ public class PanelEmpledos extends javax.swing.JPanel {
     }
     public void actualizarTabla() {
         txtbuscar.setText("");
-        tblmostrarempleados.setModel(empdao.buscarEmpleado(""));
+
+        String cargo = seccion.getUsuario().getEmpleado().getCargo();
+        tblmostrarempleados.setModel(empdao.buscarEmpleado("", cargo) );
         Estilo.aplicar(tblmostrarempleados);
     }
 
@@ -82,6 +86,10 @@ public class PanelEmpledos extends javax.swing.JPanel {
         jLabel2.setFont(new java.awt.Font("Square721 Cn BT", 1, 18)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(0, 0, 0));
         jLabel2.setText("Buscar");
+
+        txtbuscar.setBackground(new java.awt.Color(255, 255, 255));
+        txtbuscar.setForeground(new java.awt.Color(0, 0, 0));
+        txtbuscar.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)));
 
         javax.swing.GroupLayout jPanel5Layout = new javax.swing.GroupLayout(jPanel5);
         jPanel5.setLayout(jPanel5Layout);
@@ -196,6 +204,7 @@ public class PanelEmpledos extends javax.swing.JPanel {
         btnEliminarEmpleado.setFont(new java.awt.Font("Segoe UI Symbol", 1, 14)); // NOI18N
         btnEliminarEmpleado.setForeground(new java.awt.Color(255, 255, 255));
         btnEliminarEmpleado.setText("Eliminar");
+        btnEliminarEmpleado.addActionListener(this::btnEliminarEmpleadoActionPerformed);
         jPanel10.add(btnEliminarEmpleado, java.awt.BorderLayout.LINE_END);
 
         add(jPanel10, java.awt.BorderLayout.PAGE_END);
@@ -210,7 +219,8 @@ public class PanelEmpledos extends javax.swing.JPanel {
     }//GEN-LAST:event_btnAgregarEmpleadoActionPerformed
 
     private void btnbuscarempActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnbuscarempActionPerformed
-        tblmostrarempleados.setModel(empdao.buscarEmpleado(txtbuscar.getText()));
+        String cargo = seccion.getUsuario().getEmpleado().getCargo();
+        tblmostrarempleados.setModel(empdao.buscarEmpleado(txtbuscar.getText(),cargo));
     }//GEN-LAST:event_btnbuscarempActionPerformed
 
     private void btnmodificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnmodificarActionPerformed
@@ -225,11 +235,52 @@ public class PanelEmpledos extends javax.swing.JPanel {
         if(modific == JOptionPane.YES_OPTION)
         {
            String numSerieEmp =tblmostrarempleados.getValueAt(indice,0).toString();
-           Empleado emp = empdao.obtenerempleado(numSerieEmp);
+           String cargo = seccion.getUsuario().getEmpleado().getCargo();
+           Empleado emp = empdao.obtenerempleado(numSerieEmp,cargo);
            panelRegistroEmpleados1.activarModificacion(emp);
            mostrarpanelregistroemp();
         }
     }//GEN-LAST:event_btnmodificarActionPerformed
+
+    private void btnEliminarEmpleadoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarEmpleadoActionPerformed
+        int fila = tblmostrarempleados.getSelectedRow();
+
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Seleccione un empleado.");
+            return;
+        }
+
+        String numSerie = tblmostrarempleados.getValueAt(fila, 0).toString();
+        String estado = tblmostrarempleados.getValueAt(fila, 11).toString();
+
+        String nuevoEstado = estado.equals("ACTIVO") ? "INACTIVO" : "ACTIVO";
+
+        String cargo = seccion.getUsuario().getEmpleado().getCargo();
+
+        if (!cargo.equals("ADMINISTRADOR") && nuevoEstado.equals("ACTIVO")) {
+            JOptionPane.showMessageDialog(this, "No tiene permiso para reactivar empleados.");
+            return;
+        }
+
+        int r = JOptionPane.showConfirmDialog(this,
+                "¿Desea cambiar el estado del empleado a " + nuevoEstado + "?",
+                "Cambiar estado",
+                JOptionPane.YES_NO_OPTION);
+
+        if (r != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            empdao.cambiarEstadoEmpleado(numSerie);
+
+            JOptionPane.showMessageDialog(this, "Estado actualizado correctamente.");
+            actualizarTabla();
+
+        } catch (SQLException x) {
+            JOptionPane.showMessageDialog(this, x.getMessage());
+        }
+    }//GEN-LAST:event_btnEliminarEmpleadoActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

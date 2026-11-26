@@ -1,19 +1,29 @@
 package Vista;
+import dao.UsuariDAO;
 import java.awt.Frame;
+import java.sql.SQLException;
+import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
+import modelo.Usuario;
+import modelo.seccion;
 import render.Estilo;
 public class panelUsuarios extends javax.swing.JPanel {
-
+    private final UsuariDAO usuDao = new UsuariDAO();
   
     public panelUsuarios() {
         initComponents();
-        Estilo.aplicar(jTable1);
+        Estilo.aplicar(tblmostrarUsu);
         btnbuscar.setIcon(icono("/imagenes/search.png", 20));
         btnagregar.setIcon(icono("/imagenes/plus.png", 20));
         btnmodificar.setIcon(icono("/imagenes/edit.png", 20));
         btneliminar.setIcon(icono("/imagenes/trash.png", 20));
-        
+        actualizarTabla();
 
+    }
+    public void actualizarTabla() {
+        jTextField1.setText("");
+        tblmostrarUsu.setModel(usuDao.buscarUsuario(""));
+        Estilo.aplicar(tblmostrarUsu);
     }
     public javax.swing.ImageIcon icono(String ruta, int tam) {
         java.awt.Image img = new javax.swing.ImageIcon(getClass().getResource(ruta)).getImage();
@@ -47,7 +57,7 @@ public class panelUsuarios extends javax.swing.JPanel {
         jPanel3 = new javax.swing.JPanel();
         btneliminar = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        tblmostrarUsu = new javax.swing.JTable();
         jPanel6 = new javax.swing.JPanel();
 
         setBackground(new java.awt.Color(255, 255, 255));
@@ -81,7 +91,7 @@ public class panelUsuarios extends javax.swing.JPanel {
         jPanel12.setBackground(new java.awt.Color(255, 255, 255));
         jPanel11.add(jPanel12, java.awt.BorderLayout.PAGE_END);
 
-        jPanel15.setLayout(new java.awt.GridLayout());
+        jPanel15.setLayout(new java.awt.GridLayout(1, 0));
 
         jPanel13.setBackground(new java.awt.Color(255, 255, 255));
         jPanel13.setLayout(new java.awt.BorderLayout());
@@ -95,6 +105,7 @@ public class panelUsuarios extends javax.swing.JPanel {
         btnmodificar.setText("Modificar");
         btnmodificar.setMinimumSize(new java.awt.Dimension(50, 24));
         btnmodificar.setPreferredSize(new java.awt.Dimension(70, 24));
+        btnmodificar.addActionListener(this::btnmodificarActionPerformed);
         jPanel13.add(btnmodificar, java.awt.BorderLayout.CENTER);
 
         jPanel16.setBackground(new java.awt.Color(255, 255, 255));
@@ -129,7 +140,7 @@ public class panelUsuarios extends javax.swing.JPanel {
 
         jTextField1.setBackground(new java.awt.Color(255, 255, 255));
         jTextField1.setForeground(new java.awt.Color(0, 0, 0));
-        jTextField1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jTextField1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)));
         jTextField1.setOpaque(true);
         jTextField1.addActionListener(this::jTextField1ActionPerformed);
         jPanel5.add(jTextField1, java.awt.BorderLayout.CENTER);
@@ -175,11 +186,12 @@ public class panelUsuarios extends javax.swing.JPanel {
         btneliminar.setForeground(new java.awt.Color(255, 255, 255));
         btneliminar.setText("Eliminar");
         btneliminar.setPreferredSize(new java.awt.Dimension(120, 24));
+        btneliminar.addActionListener(this::btneliminarActionPerformed);
         jPanel3.add(btneliminar, java.awt.BorderLayout.LINE_END);
 
         jPanel2.add(jPanel3, java.awt.BorderLayout.PAGE_END);
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        tblmostrarUsu.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -190,7 +202,7 @@ public class panelUsuarios extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane1.setViewportView(jTable1);
+        jScrollPane1.setViewportView(tblmostrarUsu);
 
         jPanel2.add(jScrollPane1, java.awt.BorderLayout.CENTER);
 
@@ -205,17 +217,78 @@ public class panelUsuarios extends javax.swing.JPanel {
     }//GEN-LAST:event_jTextField1ActionPerformed
 
     private void btnbuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnbuscarActionPerformed
-        // TODO add your handling code here:
+        tblmostrarUsu.setModel(usuDao.buscarUsuario(jTextField1.getText()));
+        Estilo.aplicar(tblmostrarUsu);
     }//GEN-LAST:event_btnbuscarActionPerformed
 
     private void btnagregarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnagregarActionPerformed
         Frame parent = (Frame) SwingUtilities.getWindowAncestor(this);
-        PanelRegistroUsu P = new PanelRegistroUsu(parent, true);
-        P.setLocationRelativeTo(this);
-        P.setSize(376,580);
-        P.setVisible(true);
+        PanelRegistroUsu p = new PanelRegistroUsu(parent, true);
+        p.setLocationRelativeTo(this);
+        p.setSize(376, 580);
+        p.setVisible(true);       // modal: el código sigue cuando se cierra
+        actualizarTabla();
         
     }//GEN-LAST:event_btnagregarActionPerformed
+
+    private void btnmodificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnmodificarActionPerformed
+        // TODO add your handling code here:
+        int fila = tblmostrarUsu.getSelectedRow();
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Seleccione un usuario de la tabla.");
+            return;
+        }
+        String nomUsuario = tblmostrarUsu.getValueAt(fila, 0).toString();
+        boolean activo = "ACTIVO".equals(tblmostrarUsu.getValueAt(fila, 3).toString());
+
+        Usuario us = usuDao.buscarPorNombre(nomUsuario);
+        if (us == null) {
+            JOptionPane.showMessageDialog(this, "No se pudo cargar el usuario.");
+            return;
+        }
+
+        Frame parent = (Frame) SwingUtilities.getWindowAncestor(this);
+        PanelRegistroUsu p = new PanelRegistroUsu(parent, true);
+        p.activarModificacion(us.getCodUsuario(), us.getNomUsuario(), us.getEmpleado());
+        p.setLocationRelativeTo(this);
+        p.setSize(376, 580);
+        p.setVisible(true);
+        actualizarTabla();
+    }//GEN-LAST:event_btnmodificarActionPerformed
+
+    private void btneliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btneliminarActionPerformed
+        int fila = tblmostrarUsu.getSelectedRow();
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Seleccione un usuario de la tabla.");
+            return;
+        }
+        String nomUsuario = tblmostrarUsu.getValueAt(fila, 0).toString();
+        boolean activo = "ACTIVO".equals(tblmostrarUsu.getValueAt(fila, 3).toString());
+
+        Usuario us = usuDao.buscarPorNombre(nomUsuario);
+        if (us == null) {
+            JOptionPane.showMessageDialog(this, "No se pudo cargar el usuario.");
+            return;
+        }
+        if (us.getCodUsuario() == seccion.getUsuario().getCodUsuario()) {
+            JOptionPane.showMessageDialog(this, "No puede desactivar su propio usuario.");
+            return;
+        }
+
+        String accion = activo ? "desactivar" : "reactivar";
+        int r = JOptionPane.showConfirmDialog(this,
+                "¿Seguro que desea " + accion + " al usuario " + nomUsuario + "?",
+                "Confirmar", JOptionPane.YES_NO_OPTION);
+        if (r != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            usuDao.cambiarEstado(us.getCodUsuario(), !activo);
+            actualizarTabla();
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Error al cambiar el estado: " + e.getMessage());
+        }
+    }//GEN-LAST:event_btneliminarActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnagregar;
@@ -242,7 +315,7 @@ public class panelUsuarios extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
     private javax.swing.JTextField jTextField1;
+    private javax.swing.JTable tblmostrarUsu;
     // End of variables declaration//GEN-END:variables
 }

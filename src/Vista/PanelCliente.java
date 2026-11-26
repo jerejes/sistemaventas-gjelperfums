@@ -1,13 +1,28 @@
 package Vista;
 import dao.ClienteDAO;
+import java.sql.SQLException;
 import javax.swing.JOptionPane;
 import modelo.Cliente;
+import modelo.seccion;
 import render.Estilo;
 
 public class PanelCliente extends javax.swing.JPanel {
     public final ClienteDAO daocli = new ClienteDAO();
     public PanelCliente() {
         initComponents();
+        tblmostrarclientes.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                int fila = tblmostrarclientes.getSelectedRow();
+
+                if (fila != -1) {
+                    String estado = tblmostrarclientes.getValueAt(fila, 8).toString();
+
+                    btnEliminarCliente.setText(
+                            estado.equals("ACTIVO") ? "Desactivar" : "Activar"
+                    );
+                }
+            }
+        });
         actualizarTabla();
         panelRegsitroClientes2.setVisible(false);
         panelRegsitroClientes2.addComponentListener(new java.awt.event.ComponentAdapter() {
@@ -26,7 +41,8 @@ public class PanelCliente extends javax.swing.JPanel {
     }
     public void actualizarTabla() {
         txtbuscarcliente.setText("");
-        tblmostrarclientes.setModel(daocli.buscarCliente(""));
+        String cargo = seccion.getUsuario().getEmpleado().getCargo();
+        tblmostrarclientes.setModel(daocli.buscarCliente("", cargo));
         Estilo.aplicar(tblmostrarclientes);
     }
 
@@ -67,7 +83,8 @@ public class PanelCliente extends javax.swing.JPanel {
         btnEliminarCliente.setBackground(new java.awt.Color(255, 51, 51));
         btnEliminarCliente.setFont(new java.awt.Font("Segoe UI Symbol", 1, 14)); // NOI18N
         btnEliminarCliente.setForeground(new java.awt.Color(255, 255, 255));
-        btnEliminarCliente.setText("Eliminar");
+        btnEliminarCliente.setText("DESACTIVAR");
+        btnEliminarCliente.addActionListener(this::btnEliminarClienteActionPerformed);
         jPanel2.add(btnEliminarCliente, java.awt.BorderLayout.LINE_END);
 
         jPanel1.add(jPanel2, java.awt.BorderLayout.CENTER);
@@ -103,6 +120,10 @@ public class PanelCliente extends javax.swing.JPanel {
         jLabel2.setFont(new java.awt.Font("Square721 Cn BT", 1, 18)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(0, 0, 0));
         jLabel2.setText("Buscar");
+
+        txtbuscarcliente.setBackground(new java.awt.Color(255, 255, 255));
+        txtbuscarcliente.setForeground(new java.awt.Color(0, 0, 0));
+        txtbuscarcliente.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)));
 
         btnbuscarCliente.setBackground(new java.awt.Color(0, 102, 255));
         btnbuscarCliente.setFont(new java.awt.Font("Segoe UI Symbol", 1, 14)); // NOI18N
@@ -190,7 +211,8 @@ public class PanelCliente extends javax.swing.JPanel {
     }//GEN-LAST:event_btnagregarActionPerformed
 
     private void btnbuscarClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnbuscarClienteActionPerformed
-        tblmostrarclientes.setModel(daocli.buscarCliente(txtbuscarcliente.getText()));
+        String cargo = seccion.getUsuario().getEmpleado().getCargo();
+        tblmostrarclientes.setModel(daocli.buscarCliente(txtbuscarcliente.getText(), cargo));
     }//GEN-LAST:event_btnbuscarClienteActionPerformed
 
     private void btnmodificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnmodificarActionPerformed
@@ -210,6 +232,40 @@ public class PanelCliente extends javax.swing.JPanel {
         }
         
     }//GEN-LAST:event_btnmodificarActionPerformed
+
+    private void btnEliminarClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarClienteActionPerformed
+        int fila = tblmostrarclientes.getSelectedRow();
+
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Seleccione un cliente.");
+            return;
+        }
+
+        String numSerie = tblmostrarclientes.getValueAt(fila, 0).toString();
+        String estado = tblmostrarclientes.getValueAt(fila, 8).toString();
+
+        String nuevoEstado = estado.equals("ACTIVO") ? "INACTIVO" : "ACTIVO";
+
+        int r = JOptionPane.showConfirmDialog(this,
+                "¿Desea cambiar el estado del cliente a " + nuevoEstado + "?",
+                "Cambiar estado",
+                JOptionPane.YES_NO_OPTION);
+
+        if (r != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            daocli.cambiarEstadoCliente(numSerie);
+
+            JOptionPane.showMessageDialog(this, "Estado actualizado correctamente.");
+            actualizarTabla();
+
+        } catch (SQLException x) 
+        {
+            JOptionPane.showMessageDialog(this, x.getMessage());
+        }
+    }//GEN-LAST:event_btnEliminarClienteActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnEliminarCliente;

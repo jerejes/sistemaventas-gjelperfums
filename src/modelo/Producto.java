@@ -5,12 +5,12 @@ public abstract class Producto {
     private String nomProd;
     private double precioUnitario;
     private int stockActual;
-    private String estadoStock;
+    private String estado;
     private Inventario inventario;
     public Producto() {
     }
     public Producto(int codProducto, String numSerie, String nomProd,
-            double precioUnidad, int stockActual, Inventario inventario) 
+            double precioUnidad, int stockActual,  Inventario inventario) 
     {
         this.codProducto = codProducto;
         this.numSerie = numSerie;
@@ -18,8 +18,9 @@ public abstract class Producto {
         this.precioUnitario = precioUnidad;
         this.stockActual = stockActual;
         this.inventario = inventario;
+
     }
-    public Producto(String nomProd, double precioUnidad, Inventario inventario) {
+    public Producto(String nomProd, double precioUnidad,Inventario inventario) {
         this.nomProd = nomProd;
         this.precioUnitario = precioUnidad;
         this.inventario = inventario;
@@ -33,13 +34,12 @@ public abstract class Producto {
         };
     }
     
-    
     public abstract Object[] getDatosTabla();
-    public String getEstadoStock() {
-        return estadoStock;
+    public String getEstado() {
+        return estado;
     }
-    public void setEstadoStock(String estadoStock) {
-        this.estadoStock = estadoStock;
+    public void setEstado(String estadoStock) {
+        this.estado = estadoStock;
     }
     public int getCodProducto() {
         return codProducto;

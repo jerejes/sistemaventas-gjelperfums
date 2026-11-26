@@ -14,6 +14,7 @@ import modelo.Empleado;
 import modelo.Producto;
 import modelo.Venta;
 import modelo.VentaProducto;
+import modelo.seccion;
 import render.Estilo;
 
 public class JdialogRegistroVenta extends modelo.JdialogRedondeado {
@@ -230,11 +231,10 @@ public class JdialogRegistroVenta extends modelo.JdialogRedondeado {
         
         int cantidad = (int) spncant.getValue();
         
-        Producto pro = prodDao.existefk(producto);
-        
+        Producto pro = prodDao.obtenerProducto(producto);
         if (pro == null) 
         {
-            JOptionPane.showMessageDialog(this, "El producto " + producto + " no existe");
+            JOptionPane.showMessageDialog(this,"El producto no existe o se encuentra INACTIVO.");
             txtproducto.requestFocus();
             return;
         }

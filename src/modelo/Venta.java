@@ -107,7 +107,15 @@ public class Venta {
           listdetalleprod.add(nuevo);
           return true;
     }
-    
+    public double Total() 
+    {
+        double total = 0;
+        for (VentaProducto detalle : listdetalleprod) 
+        {
+            total += detalle.getCantidad() * detalle.getPrecioUnitario();
+        }
+        return total;
+    }
     public DefaultTableModel mostrar()
     {
         String[] titulos = {"N°serie", "Nombre", "Precio", "Cantidad", "Sub Total"};

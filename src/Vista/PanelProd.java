@@ -3,13 +3,18 @@ package Vista;
 import dao.ProductoDAO;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import java.sql.SQLException;
+import javax.swing.JOptionPane;
+import modelo.Empleado;
+import modelo.Producto;
+import modelo.seccion;
 import render.Estilo;
 
 public class PanelProd extends javax.swing.JPanel {
-    private final ProductoDAO dao = new ProductoDAO();
-    
+    private final ProductoDAO prodDao = new ProductoDAO();
     public PanelProd() {
         initComponents();
+        configurarPermisos();
         actualizarTabla();
         panelRegistroProductos1.setVisible(false);
         btnbuscarprod.setIcon(icono("/imagenes/search.png", 20));
@@ -26,14 +31,28 @@ public class PanelProd extends javax.swing.JPanel {
         });
 
     }
+    private void configurarPermisos() {
+        String cargo = seccion.getUsuario().getEmpleado().getCargo();
+
+        boolean admin = "ADMINISTRADOR".equalsIgnoreCase(cargo);
+
+        btneliminarprod.setVisible(admin);
+    }
     public void actualizarTabla() {
         txtbuscarprod.setText("");
-        tblProductos.setModel(dao.buscarProducto(""));
+        String cargo = seccion.getUsuario().getEmpleado().getCargo();
+        tblProductos.setModel(prodDao.buscarProducto("", cargo));
         Estilo.aplicar(tblProductos);
     }
     private javax.swing.ImageIcon icono(String ruta, int tam) {
         java.awt.Image img = new javax.swing.ImageIcon(getClass().getResource(ruta)).getImage();
         return new javax.swing.ImageIcon(img.getScaledInstance(tam, tam, java.awt.Image.SCALE_SMOOTH));
+    }
+    private void mostrarpanelregistroPro() {
+        panelRegistroProductos1.setVisible(true);
+        btneliminarprod.setVisible(false);
+        btnmodifcarprod.setVisible(false);
+        btnagregarprod.setVisible(false);
     }
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -82,6 +101,7 @@ public class PanelProd extends javax.swing.JPanel {
         btneliminarprod.setForeground(new java.awt.Color(255, 255, 255));
         btneliminarprod.setText("Eliminar");
         btneliminarprod.setPreferredSize(new java.awt.Dimension(120, 36));
+        btneliminarprod.addActionListener(this::btneliminarprodActionPerformed);
         jPanel2.add(btneliminarprod, java.awt.BorderLayout.LINE_END);
 
         add(jPanel2, java.awt.BorderLayout.PAGE_END);
@@ -103,6 +123,9 @@ public class PanelProd extends javax.swing.JPanel {
         jLabel2.setText(" Buscar:");
         jPanel3.add(jLabel2, java.awt.BorderLayout.PAGE_START);
 
+        txtbuscarprod.setBackground(new java.awt.Color(255, 255, 255));
+        txtbuscarprod.setForeground(new java.awt.Color(0, 0, 0));
+        txtbuscarprod.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)));
         txtbuscarprod.setPreferredSize(new java.awt.Dimension(64, 14));
         jPanel3.add(txtbuscarprod, java.awt.BorderLayout.CENTER);
 
@@ -137,6 +160,7 @@ public class PanelProd extends javax.swing.JPanel {
         btnmodifcarprod.setFont(new java.awt.Font("Segoe UI Symbol", 1, 14)); // NOI18N
         btnmodifcarprod.setForeground(new java.awt.Color(255, 255, 255));
         btnmodifcarprod.setText("Modificar");
+        btnmodifcarprod.addActionListener(this::btnmodifcarprodActionPerformed);
 
         btnagregarprod.setBackground(new java.awt.Color(0, 102, 102));
         btnagregarprod.setFont(new java.awt.Font("Segoe UI Symbol", 1, 14)); // NOI18N
@@ -197,8 +221,79 @@ public class PanelProd extends javax.swing.JPanel {
         
     }//GEN-LAST:event_btnagregarprodActionPerformed
     private void btnbuscarprodActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnbuscarprodActionPerformed
-        tblProductos.setModel(dao.buscarProducto(txtbuscarprod.getText()));
+        String cargo = seccion.getUsuario().getEmpleado().getCargo();
+
+        tblProductos.setModel(prodDao.buscarProducto(txtbuscarprod.getText(), cargo));
+        Estilo.aplicar(tblProductos);
     }//GEN-LAST:event_btnbuscarprodActionPerformed
+
+    private void btnmodifcarprodActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnmodifcarprodActionPerformed
+        int indice = tblProductos.getSelectedRow();
+
+        if (indice == -1) {
+            JOptionPane.showMessageDialog(this, "Seleccione un producto de la tabla");
+            return;
+        }
+
+        int modific = JOptionPane.showConfirmDialog(
+                this,
+                "¿Seguro que desea modificar?",
+                "Modificar",
+                JOptionPane.YES_NO_OPTION
+        );
+        if (modific == JOptionPane.YES_OPTION) {
+
+            String numSerie = tblProductos.getValueAt(indice, 0).toString();
+
+            String cargo = seccion.getUsuario().getEmpleado().getCargo();
+            Producto prod = prodDao.existefk(numSerie, cargo);
+
+            if (prod != null) {
+                panelRegistroProductos1.activarModificacion(prod);
+                mostrarpanelregistroPro();
+            }
+        }
+    }//GEN-LAST:event_btnmodifcarprodActionPerformed
+
+    private void btneliminarprodActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btneliminarprodActionPerformed
+        String cargo = seccion.getUsuario().getEmpleado().getCargo();
+
+        if (!"ADMINISTRADOR".equalsIgnoreCase(cargo)) {
+            JOptionPane.showMessageDialog(this, "No tiene permisos.");
+            return;
+        }
+
+        int fila = tblProductos.getSelectedRow();
+
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Seleccione un producto.");
+            return;
+        }
+
+        String numSerie = tblProductos.getValueAt(fila, 0).toString();
+        String estado = tblProductos.getValueAt(fila, 6).toString();
+
+        int opcion = JOptionPane.showConfirmDialog(
+                this,
+                "¿Desea " + (estado.equals("ACTIVO") ? "desactivar" : "activar")
+                + " este producto?",
+                "Cambiar estado",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (opcion == JOptionPane.YES_OPTION) {
+            try {
+                prodDao.cambiarEstadoProducto(numSerie);
+
+                JOptionPane.showMessageDialog(this, "Estado actualizado correctamente.");
+
+                actualizarTabla();
+
+            } catch (SQLException e) {
+                JOptionPane.showMessageDialog(this, e.getMessage());
+            }
+        }
+    }//GEN-LAST:event_btneliminarprodActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

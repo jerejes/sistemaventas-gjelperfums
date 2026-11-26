@@ -1,19 +1,29 @@
 package Vista;
 import dao.EmpleadoDao;
+import dao.UsuariDAO;
+import java.sql.SQLException;
+import javax.swing.JCheckBox;
 import javax.swing.JOptionPane;
 import modelo.*;
 public class PanelRegistroUsu extends JdialogRedondeado {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PanelRegistroUsu.class.getName());
     private static final EmpleadoDao empdao = new EmpleadoDao (); 
+    private boolean modificar = false;
+    private int codUsuario;
     public PanelRegistroUsu(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
         cmbEmpleado.setModel(empdao.cmbEmpSinUsu());
         btnsalir.setIcon(icono("/imagenes/square-x (1).png", 30));
         btnGuardar.setIcon(icono("/imagenes/finalizarcompra.png", 20));
+        cmbEmpleado.addActionListener(e -> mostrarCargo());
+        mostrarCargo();
     }
-
+    private void mostrarCargo() {
+        Empleado sel = (Empleado) cmbEmpleado.getSelectedItem();
+        txtcargo.setText(sel == null ? "" : sel.getCargo());
+    }
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
@@ -23,14 +33,14 @@ public class PanelRegistroUsu extends JdialogRedondeado {
         jLabel1 = new javax.swing.JLabel();
         cmbEmpleado = new javax.swing.JComboBox<>();
         jLabel2 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        txtUsuario = new javax.swing.JTextField();
         jLabel4 = new javax.swing.JLabel();
-        jPasswordField1 = new javax.swing.JPasswordField();
+        txtRepetir = new javax.swing.JPasswordField();
         jLabel5 = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
-        jPasswordField2 = new javax.swing.JPasswordField();
+        txtContraseña = new javax.swing.JPasswordField();
         btnGuardar = new javax.swing.JButton();
-        jTextField2 = new javax.swing.JTextField();
+        txtcargo = new javax.swing.JTextField();
         jLabel7 = new javax.swing.JLabel();
         btnsalir = new javax.swing.JButton();
 
@@ -66,18 +76,18 @@ public class PanelRegistroUsu extends JdialogRedondeado {
         jLabel2.setText("Cargo");
         jPanel1.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 210, -1, 20));
 
-        jTextField1.setBackground(new java.awt.Color(255, 255, 255));
-        jTextField1.setForeground(new java.awt.Color(0, 0, 0));
-        jPanel1.add(jTextField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 310, 360, 40));
+        txtUsuario.setBackground(new java.awt.Color(255, 255, 255));
+        txtUsuario.setForeground(new java.awt.Color(0, 0, 0));
+        jPanel1.add(txtUsuario, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 310, 360, 40));
 
         jLabel4.setFont(new java.awt.Font("Verdana Pro Cond Semibold", 0, 13)); // NOI18N
         jLabel4.setForeground(new java.awt.Color(255, 255, 255));
         jLabel4.setText("Repetir Contraseña");
         jPanel1.add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 370, -1, 20));
 
-        jPasswordField1.setBackground(new java.awt.Color(255, 255, 255));
-        jPasswordField1.setForeground(new java.awt.Color(0, 0, 0));
-        jPanel1.add(jPasswordField1, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 390, 170, 50));
+        txtRepetir.setBackground(new java.awt.Color(255, 255, 255));
+        txtRepetir.setForeground(new java.awt.Color(0, 0, 0));
+        jPanel1.add(txtRepetir, new org.netbeans.lib.awtextra.AbsoluteConstraints(200, 390, 170, 50));
 
         jLabel5.setFont(new java.awt.Font("Verdana Pro Cond Semibold", 0, 13)); // NOI18N
         jLabel5.setForeground(new java.awt.Color(255, 255, 255));
@@ -89,9 +99,9 @@ public class PanelRegistroUsu extends JdialogRedondeado {
         jLabel6.setText("Contraseña");
         jPanel1.add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 370, -1, 20));
 
-        jPasswordField2.setBackground(new java.awt.Color(255, 255, 255));
-        jPasswordField2.setForeground(new java.awt.Color(0, 0, 0));
-        jPanel1.add(jPasswordField2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 390, 180, 50));
+        txtContraseña.setBackground(new java.awt.Color(255, 255, 255));
+        txtContraseña.setForeground(new java.awt.Color(0, 0, 0));
+        jPanel1.add(txtContraseña, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 390, 180, 50));
 
         btnGuardar.setBackground(new java.awt.Color(255, 51, 51));
         btnGuardar.setFont(new java.awt.Font("Verdana Pro Cond Semibold", 0, 13)); // NOI18N
@@ -100,10 +110,10 @@ public class PanelRegistroUsu extends JdialogRedondeado {
         btnGuardar.addActionListener(this::btnGuardarActionPerformed);
         jPanel1.add(btnGuardar, new org.netbeans.lib.awtextra.AbsoluteConstraints(120, 480, 140, 50));
 
-        jTextField2.setEditable(false);
-        jTextField2.setBackground(new java.awt.Color(255, 255, 255));
-        jTextField2.setForeground(new java.awt.Color(0, 0, 0));
-        jPanel1.add(jTextField2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 240, 360, 40));
+        txtcargo.setEditable(false);
+        txtcargo.setBackground(new java.awt.Color(255, 255, 255));
+        txtcargo.setForeground(new java.awt.Color(0, 0, 0));
+        jPanel1.add(txtcargo, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 240, 360, 40));
 
         jLabel7.setFont(new java.awt.Font("Verdana Pro Cond Semibold", 0, 13)); // NOI18N
         jLabel7.setForeground(new java.awt.Color(255, 255, 255));
@@ -131,9 +141,72 @@ public class PanelRegistroUsu extends JdialogRedondeado {
             dispose();
         }
     }//GEN-LAST:event_btnsalirActionPerformed
-
+    public void activarModificacion(int codUsu, String nomUsuario, Empleado emp) {
+        modificar = true;
+        codUsuario = codUsu;
+        jLabel3.setText("MODIFICAR USUARIO");
+        jLabel5.setText("modifica el acceso del empleado");
+        jLabel6.setText("Nueva contraseña (opcional)");
+        cmbEmpleado.setModel(new javax.swing.DefaultComboBoxModel<>(new Empleado[]{emp}));
+        cmbEmpleado.setEnabled(false);
+        txtUsuario.setText(nomUsuario);
+        mostrarCargo();
+    }
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
-        
+        Empleado emp = (Empleado) cmbEmpleado.getSelectedItem();
+        if (emp == null) {
+            JOptionPane.showMessageDialog(this, "No hay empleados sin usuario.");
+            return;
+        }
+
+        String nomUsuario = txtUsuario.getText().trim();
+        String contrasena = new String(txtContraseña.getPassword());
+        String repetir = new String(txtRepetir.getPassword());
+
+        if (nomUsuario.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Escriba el nombre de usuario.");
+            return;
+        }
+        boolean hayClave = !contrasena.isEmpty() || !repetir.isEmpty();
+        if (!modificar || hayClave) {
+            if (contrasena.length() < 6) {
+                JOptionPane.showMessageDialog(this, "La contraseña debe tener al menos 6 caracteres.");
+                return;
+            }
+            if (!contrasena.equals(repetir)) {
+                JOptionPane.showMessageDialog(this, "Las contraseñas no coinciden.");
+                return;
+            }
+        }
+
+        try {
+            UsuariDAO dao = new UsuariDAO();
+            if (!modificar) {
+                String existe = dao.existeUsuario(nomUsuario, emp.getCodPersona());
+                if (existe.equals("usuario")) {
+                    JOptionPane.showMessageDialog(this, "Ese nombre de usuario ya existe.");
+                    return;
+                } else if (existe.equals("empleado")) {
+                    JOptionPane.showMessageDialog(this, "Ese empleado ya tiene un usuario.");
+                    return;
+                }
+                Usuario us = new Usuario();
+                us.setNomUsuario(nomUsuario);
+                us.setEmpleado(emp);
+                dao.agregarUsuario(us, contrasena);
+                JOptionPane.showMessageDialog(this, "Usuario registrado correctamente.");
+            } else {
+                if (dao.existeNombre(nomUsuario, codUsuario)) {
+                    JOptionPane.showMessageDialog(this, "Ese nombre de usuario ya existe.");
+                    return;
+                }
+                dao.modificarUsuario(codUsuario, nomUsuario,contrasena);
+                JOptionPane.showMessageDialog(this, "Usuario modificado correctamente.");
+            }
+            dispose();
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Error al guardar usuario: " + e.getMessage());
+        }
     }//GEN-LAST:event_btnGuardarActionPerformed
   
 
@@ -150,9 +223,9 @@ public class PanelRegistroUsu extends JdialogRedondeado {
     private javax.swing.JLabel jLabel7;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
-    private javax.swing.JPasswordField jPasswordField1;
-    private javax.swing.JPasswordField jPasswordField2;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
+    private javax.swing.JPasswordField txtContraseña;
+    private javax.swing.JPasswordField txtRepetir;
+    private javax.swing.JTextField txtUsuario;
+    private javax.swing.JTextField txtcargo;
     // End of variables declaration//GEN-END:variables
 }

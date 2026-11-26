@@ -13,59 +13,74 @@ import java.sql.Date;
 import java.time.LocalDate;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import modelo.seccion;
 public class CompraDAO
 {
         private static final String vistacompras = "SELECT * FROM COMPRAS.VW_COMPRAS_REGISTRADAS ";
         
-        public DefaultTableModel comprasrealizadas(String texto)
-        {
-            String[] titulo = {
-                "N.º Serie", "Fecha", "Proveedor","Tipo de pago", "Estado", "Total"
-            };
-            DefaultTableModel modelcompras = new DefaultTableModel(null, titulo);
-            String sql = vistacompras;
-            if (texto != null && !texto.trim().isEmpty()) 
-            {
-                sql += " WHERE num_serie LIKE ? "
-                        + " OR nom_prod LIKE ? "
-                        + " OR nom_empresa LIKE ? "
-                        + " OR estado LIKE ? "
-                        + " OR tipo_pago = ?";
-            }
-            sql += " ORDER BY cod_compra ";
-            try (Connection cn = conexion.getConnection(); 
-                   PreparedStatement ps = cn.prepareStatement(sql)) 
-            {
-                if (texto != null && !texto.trim().isEmpty())
-                {
-                    String buscar = "%" + texto.trim() + "%";
-                    ps.setString(1, buscar);
-                    ps.setString(2, buscar);
-                    ps.setString(3, buscar);
-                    ps.setString(4, buscar);
-                    ps.setString(5, buscar);
-                }
-                try (ResultSet rs = ps.executeQuery()) 
-                {
-                    while (rs.next()) 
-                    {
-                        double total = Math.round(rs.getDouble("total") * 100.0) / 100.0;
-                        Object[] fila = {
-                            rs.getString("num_serie"),
-                            rs.getDate("fecha_compra"),
-                            rs.getString("nom_empresa"),
-                            rs.getString("tipo_pago"),
-                            rs.getString("estado"),
-                            total
-                        };
-                        modelcompras.addRow(fila);
-                    }
-                }
-            } catch (SQLException x) {
-                JOptionPane.showMessageDialog(null,"Error al mostrar compras: " + x.getMessage());
-            }
-            return modelcompras;
+        public DefaultTableModel comprasrealizadas(String texto) {
+        String[] titulo = {
+            "N.º Serie", "Fecha", "Proveedor", "Tipo de pago", "Estado", "Total"
+        };
+
+        DefaultTableModel modelcompras = new DefaultTableModel(null, titulo);
+
+        boolean admin = "ADMINISTRADOR".equals( seccion.getUsuario().getEmpleado().getCargo());
+
+        boolean hayTexto = texto != null && !texto.trim().isEmpty();
+
+        String sql = vistacompras;
+
+        if (!admin) {
+            sql += " WHERE estado <> 'ANULADO'";
         }
+
+        if (hayTexto) {
+            sql += (admin ? " WHERE (" : " AND (")
+                    + "num_serie LIKE ? "
+                    + " OR nom_prod LIKE ? "
+                    + " OR nom_empresa LIKE ? "
+                    + " OR estado LIKE ? "
+                    + " OR tipo_pago LIKE ?)";
+        }
+
+        sql += " ORDER BY cod_compra ";
+
+        try (Connection cn = conexion.getConnection(); PreparedStatement ps = cn.prepareStatement(sql)) {
+            if (hayTexto) {
+                String buscar = "%" + texto.trim() + "%";
+
+                ps.setString(1, buscar);
+                ps.setString(2, buscar);
+                ps.setString(3, buscar);
+                ps.setString(4, buscar);
+                ps.setString(5, buscar);
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    double total = Math.round(rs.getDouble("total") * 100.0) / 100.0;
+
+                    Object[] fila = {
+                        rs.getString("num_serie"),
+                        rs.getDate("fecha_compra"),
+                        rs.getString("nom_empresa"),
+                        rs.getString("tipo_pago"),
+                        rs.getString("estado"),
+                        total
+                    };
+
+                    modelcompras.addRow(fila);
+                }
+            }
+
+        } catch (SQLException x) {
+            JOptionPane.showMessageDialog(null,
+                    "Error al mostrar compras: " + x.getMessage());
+        }
+
+        return modelcompras;
+    }
         private String siguienteSerie(Connection cn) throws SQLException 
         {
             try (Statement st = cn.createStatement();  
@@ -149,4 +164,78 @@ public class CompraDAO
                 ps.executeUpdate();
             }
         }
+        public boolean anularCompra(String numSerie) {
+
+        String sqlBuscar = "SELECT cod_compra, estado "
+                + "FROM COMPRAS.COMPRA WHERE num_serie = ?";
+
+        String sqlStock = "UPDATE p SET p.stock_actual = p.stock_actual - cp.cantidad "
+                + "FROM CATALOGO.PRODUCTO p "
+                + "INNER JOIN COMPRAS.COMPRA_PRODUCTO cp "
+                + "ON cp.cod_producto = p.cod_producto "
+                + "WHERE cp.cod_compra = ?";
+
+        String sqlEstado = "UPDATE COMPRAS.COMPRA "
+                + "SET estado = 'ANULADO' "
+                + "WHERE cod_compra = ? AND estado <> 'ANULADO'";
+
+        try (Connection cn = conexion.getConnection()) {
+
+            cn.setAutoCommit(false);
+
+            try {
+                int cod;
+                try (PreparedStatement ps = cn.prepareStatement(sqlBuscar)) {
+
+                    ps.setString(1, numSerie);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+
+                        if (!rs.next()) {
+                            throw new SQLException("La compra no existe.");
+                        }
+
+                        if ("ANULADO".equals(rs.getString("estado"))) {
+                            throw new SQLException("La compra ya está anulada.");
+                        }
+
+                        cod = rs.getInt("cod_compra");
+                    }
+                }
+
+                try (PreparedStatement ps = cn.prepareStatement(sqlStock)) {
+
+                    ps.setInt(1, cod);
+                    ps.executeUpdate();
+                }
+
+                try (PreparedStatement ps = cn.prepareStatement(sqlEstado)) {
+
+                    ps.setInt(1, cod);
+
+                    if (ps.executeUpdate() == 0) {
+                        throw new SQLException("No se pudo anular la compra.");
+                    }
+                }
+                cn.commit();
+                return true;
+
+            } catch (SQLException x) {
+
+                cn.rollback();
+                throw x;
+
+            } finally {
+                cn.setAutoCommit(true);
+            }
+
+        } catch (SQLException e) 
+        {
+
+            JOptionPane.showMessageDialog(null,
+                    "No se pudo anular la compra.\n"
+                    + "(Si ya se vendió parte de esos productos, el stock no alcanza.)\n");
+            return false;
+        }
+    }
 }

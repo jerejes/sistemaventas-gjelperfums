@@ -6,6 +6,7 @@ import java.awt.event.ComponentEvent;
 import javax.swing.JOptionPane;
 import modelo.Cliente;
 import modelo.Proveedor;
+import modelo.seccion;
 import render.Estilo;
 
 public class PanelProveedores extends javax.swing.JPanel {
@@ -33,7 +34,11 @@ public class PanelProveedores extends javax.swing.JPanel {
     }
     public void actualizarTabla() {
         txtbuscar.setText("");
-        tblmostrardatosprov.setModel(daoprov.buscarProveedor(""));
+
+        String cargo = seccion.getUsuario().getEmpleado().getCargo();
+
+        tblmostrardatosprov.setModel(daoprov.buscarProveedor("", cargo));
+
         Estilo.aplicar(tblmostrardatosprov);
     }
    
@@ -149,6 +154,10 @@ public class PanelProveedores extends javax.swing.JPanel {
         );
 
         jPanel4.add(jPanel5, java.awt.BorderLayout.LINE_END);
+
+        txtbuscar.setBackground(new java.awt.Color(255, 255, 255));
+        txtbuscar.setForeground(new java.awt.Color(0, 0, 0));
+        txtbuscar.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(153, 153, 153)));
         jPanel4.add(txtbuscar, java.awt.BorderLayout.CENTER);
 
         jLabel4.setFont(new java.awt.Font("Square721 Cn BT", 1, 18)); // NOI18N
@@ -184,6 +193,7 @@ public class PanelProveedores extends javax.swing.JPanel {
         btnEliminarProveedor.setFont(new java.awt.Font("Segoe UI Symbol", 1, 14)); // NOI18N
         btnEliminarProveedor.setForeground(new java.awt.Color(255, 255, 255));
         btnEliminarProveedor.setText("Eliminar");
+        btnEliminarProveedor.addActionListener(this::btnEliminarProveedorActionPerformed);
         jPanel2.add(btnEliminarProveedor, java.awt.BorderLayout.LINE_END);
 
         add(jPanel2, java.awt.BorderLayout.PAGE_END);
@@ -219,7 +229,8 @@ public class PanelProveedores extends javax.swing.JPanel {
     }
 
     private void btnbuscarprovActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnbuscarprovActionPerformed
-        tblmostrardatosprov.setModel(daoprov.buscarProveedor(txtbuscar.getText()));
+        String cargo = seccion.getUsuario().getEmpleado().getCargo();
+        tblmostrardatosprov.setModel(daoprov.buscarProveedor(txtbuscar.getText(), cargo));
     }//GEN-LAST:event_btnbuscarprovActionPerformed
 
     private void btnModificarProveedorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnModificarProveedorActionPerformed
@@ -236,7 +247,8 @@ public class PanelProveedores extends javax.swing.JPanel {
             String numSerie = tblmostrardatosprov.getValueAt(indice, 0).toString();
             Proveedor prov = new Proveedor();
             prov.setNumserie(numSerie);
-            prov = daoprov.proveedor(prov);
+            String cargo = seccion.getUsuario().getEmpleado().getCargo();
+            prov = daoprov.proveedor(prov, cargo);
 
             if (prov == null) 
             {
@@ -248,6 +260,42 @@ public class PanelProveedores extends javax.swing.JPanel {
         }
 
     }//GEN-LAST:event_btnModificarProveedorActionPerformed
+
+    private void btnEliminarProveedorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarProveedorActionPerformed
+        int fila = tblmostrardatosprov.getSelectedRow();
+
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Seleccione un proveedor.");
+            return;
+        }
+
+        String numSerie = tblmostrardatosprov.getValueAt(fila, 0).toString();
+        String estado = tblmostrardatosprov.getValueAt(fila, 5).toString();
+
+        String nuevoEstado = estado.equals("ACTIVO") ? "INACTIVO" : "ACTIVO";
+
+        int r = JOptionPane.showConfirmDialog(
+                this,
+                "¿Desea cambiar el estado del proveedor a " + nuevoEstado + "?",
+                "Cambiar estado",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (r != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            daoprov.cambiarEstadoProveedor(numSerie);
+
+            JOptionPane.showMessageDialog(this, "Estado actualizado correctamente.");
+
+            actualizarTabla();
+
+        } catch (java.sql.SQLException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+    }//GEN-LAST:event_btnEliminarProveedorActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

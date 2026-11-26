@@ -22,8 +22,8 @@ public class Perfume extends Producto
             "Perfume",
             getPrecioUnitario(),
             getStockActual(),
-            getEstadoStock(),
-            getGenero() + " - " + getContMl() + " ml"
+            getGenero() + " - " + getContMl() + " ml",
+            getEstado()
         };
     }
     // nuevo: para guardar desde el formulario

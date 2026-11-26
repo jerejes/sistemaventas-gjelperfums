@@ -144,52 +144,88 @@ public class ClienteDAO {
     }
     return "ninguno"; 
     }
-    public DefaultTableModel buscarCliente(String texto) 
-    {
-        String[] titulos = {"N° Serie", "DNI", "Correo", "Nombre", 
-            "Apellido", "Teléfono", "Dirección", "Fecha de nacimiento", "Estado"};
-        
-        DefaultTableModel modelo = new DefaultTableModel(null, titulos);
-        
-        String sql = "SELECT * FROM VENTAS.CLIENTE ";
-        if (texto != null && !texto.isBlank()) {
-            sql += " WHERE num_serie LIKE ? "
-                    + "OR nombre LIKE ? "
-                    + "OR dni LIKE ? ";
-        }
-        sql += " ORDER BY cod_cliente";
-        try (Connection cn = conexion.getConnection(); 
-                PreparedStatement ps = cn.prepareStatement(sql)) {
+    public DefaultTableModel buscarCliente(String texto, String cargo) {
 
-            if (texto != null && !texto.isBlank()) {
+        String[] titulos = {
+            "N° Serie", "DNI", "Correo", "Nombre", "Apellido",
+            "Teléfono", "Dirección", "Fecha de nacimiento", "Estado"
+        };
+
+        DefaultTableModel modelo = new DefaultTableModel(null, titulos);
+
+        boolean admin = "ADMINISTRADOR".equalsIgnoreCase(cargo);
+
+        String sql = "SELECT * FROM VENTAS.CLIENTE";
+
+        if (!admin) {
+            sql += " WHERE estado = 'ACTIVO'";
+        }
+
+        boolean hayTexto = texto != null && !texto.isBlank();
+
+        if (hayTexto) {
+            sql += admin ? " WHERE " : " AND ";
+            sql += "(num_serie LIKE ? OR dni LIKE ? OR correo LIKE ? "
+                    + "OR nombre LIKE ? OR apellido LIKE ? OR telefono LIKE ?)";
+        }
+
+        try (Connection cn = conexion.getConnection();
+             PreparedStatement ps = cn.prepareStatement(sql)) 
+        {
+
+            if (hayTexto) {
                 String buscar = "%" + texto.trim() + "%";
-                ps.setString(1, buscar);
-                ps.setString(2, buscar);
-                ps.setString(3, buscar);
-            }
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Cliente cli = new Cliente(
-                            rs.getInt("cod_cliente"),
-                            rs.getString("dni"),
-                            rs.getString("correo"),
-                            rs.getString("nombre"),
-                            rs.getString("apellido"),
-                            rs.getString("telefono"),
-                            rs.getString("direccion"),
-                            rs.getDate("fecha_nac").toLocalDate(),
-                            rs.getString("num_serie"),
-                            rs.getString("estado")
-                    );
-                    modelo.addRow(cli.mostrarDatos());
+
+                for (int i = 1; i <= 6; i++) {
+                    ps.setString(i, buscar);
                 }
             }
+
+            try (ResultSet rs = ps.executeQuery()) 
+            {
+
+              while (rs.next()) 
+              {
+                  Cliente cli = new Cliente(
+                          rs.getString("dni"),
+                          rs.getString("correo"),
+                          rs.getString("nombre"),
+                          rs.getString("apellido"),
+                          rs.getString("telefono"),
+                          rs.getString("direccion"),
+                          rs.getDate("fecha_nac").toLocalDate(),
+                          rs.getString("estado")
+                  );
+                cli.setNumserie(rs.getString("num_serie"));
+                modelo.addRow(cli.mostrarDatos());
+            }
+           }
+
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(null, "No se pudieron cargar los proveedores.\n"
-                    + "Inténtelo nuevamente.\n" + e.getMessage(), "Error al buscar proveedores",
-                    JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(null,"Error al buscar clientes: " 
+                    + e.getMessage());
         }
         return modelo;
+      }
+    public void cambiarEstadoCliente(String numSerie) throws SQLException 
+    {
+
+        String sql = "UPDATE VENTAS.CLIENTE "
+                + "SET estado = CASE "
+                + "WHEN estado = 'ACTIVO' THEN 'INACTIVO' "
+                + "ELSE 'ACTIVO' END "
+                + "WHERE num_serie = ?";
+
+        try (Connection cn = conexion.getConnection(); PreparedStatement ps = cn.prepareStatement(sql)) {
+
+            ps.setString(1, numSerie);
+
+            if (ps.executeUpdate() == 0) {
+                throw new SQLException("No se encontró el cliente.");
+            }
+        }
     }
 }
+
+
 

@@ -7,14 +7,15 @@ import javax.swing.JOptionPane;
 import render.Estilo;
 import javax.swing.SwingUtilities;
 import modelo.Compra;
-import static reportes.reportePDF.generar;
+import reportes.reportePDF;
+import static reportes.reportePDF.generarCompra;
 public class PanelCompra extends javax.swing.JPanel {
     private static final CompraDAO comdao = new CompraDAO();
     private static final DetaleCompraDAO detalleDao = new DetaleCompraDAO();
     public PanelCompra() {
         initComponents();
         actualizarTabla();
-        btnEliminarCliente.setIcon(icono("/imagenes/trash.png", 20));
+        btnEliminar.setIcon(icono("/imagenes/trash.png", 20));
         btnBuscarCompra.setIcon(icono("/imagenes/search.png", 20));
         btnNuevaCompra.setIcon(icono("/imagenes/plus.png", 30));
     }
@@ -35,7 +36,7 @@ public class PanelCompra extends javax.swing.JPanel {
         jScrollPane1 = new javax.swing.JScrollPane();
         tblgestioncompras = new javax.swing.JTable();
         jPanel2 = new javax.swing.JPanel();
-        btnEliminarCliente = new javax.swing.JButton();
+        btnEliminar = new javax.swing.JButton();
         jPanel6 = new javax.swing.JPanel();
 
         setLayout(new java.awt.BorderLayout());
@@ -84,6 +85,9 @@ public class PanelCompra extends javax.swing.JPanel {
         jLabel3.setMinimumSize(new java.awt.Dimension(200, 18));
         jPanel3.add(jLabel3, java.awt.BorderLayout.PAGE_START);
 
+        txtbuscarcompra.setBackground(new java.awt.Color(255, 255, 255));
+        txtbuscarcompra.setForeground(new java.awt.Color(0, 0, 0));
+        txtbuscarcompra.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)));
         txtbuscarcompra.setPreferredSize(new java.awt.Dimension(30, 50));
         txtbuscarcompra.addActionListener(this::txtbuscarcompraActionPerformed);
         jPanel3.add(txtbuscarcompra, java.awt.BorderLayout.CENTER);
@@ -134,12 +138,12 @@ public class PanelCompra extends javax.swing.JPanel {
         jPanel2.setPreferredSize(new java.awt.Dimension(1033, 40));
         jPanel2.setLayout(new java.awt.BorderLayout());
 
-        btnEliminarCliente.setBackground(new java.awt.Color(255, 51, 51));
-        btnEliminarCliente.setFont(new java.awt.Font("Segoe UI Symbol", 1, 14)); // NOI18N
-        btnEliminarCliente.setForeground(new java.awt.Color(255, 255, 255));
-        btnEliminarCliente.setText("Eliminar");
-        btnEliminarCliente.addActionListener(this::btnEliminarClienteActionPerformed);
-        jPanel2.add(btnEliminarCliente, java.awt.BorderLayout.LINE_END);
+        btnEliminar.setBackground(new java.awt.Color(255, 51, 51));
+        btnEliminar.setFont(new java.awt.Font("Segoe UI Symbol", 1, 14)); // NOI18N
+        btnEliminar.setForeground(new java.awt.Color(255, 255, 255));
+        btnEliminar.setText("Eliminar");
+        btnEliminar.addActionListener(this::btnEliminarActionPerformed);
+        jPanel2.add(btnEliminar, java.awt.BorderLayout.LINE_END);
 
         add(jPanel2, java.awt.BorderLayout.PAGE_END);
 
@@ -183,9 +187,25 @@ public class PanelCompra extends javax.swing.JPanel {
         P.setVisible(true);
     }//GEN-LAST:event_btnNuevaCompraActionPerformed
 
-    private void btnEliminarClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarClienteActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnEliminarClienteActionPerformed
+    private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
+        int fila = tblgestioncompras.getSelectedRow();
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Seleccione una compra de la tabla.");
+            return;
+        }
+        String numSerie = tblgestioncompras.getValueAt(fila, 0).toString();
+
+        int r = JOptionPane.showConfirmDialog(this,"¿Seguro que desea anular la compra " + numSerie + "?\n"
+                + "Se descontará del stock lo que ingresó.",
+                "Anular compra", JOptionPane.YES_NO_OPTION);
+        if (r != JOptionPane.YES_OPTION) {
+            return;
+        }
+        if (comdao.anularCompra(numSerie)) {
+            JOptionPane.showMessageDialog(this, "Compra anulada correctamente.");
+            actualizarTabla();
+        }
+    }//GEN-LAST:event_btnEliminarActionPerformed
 
     private void btnBuscarCompraActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarCompraActionPerformed
         tblgestioncompras.setModel(comdao.comprasrealizadas(txtbuscarcompra.getText()));
@@ -193,24 +213,26 @@ public class PanelCompra extends javax.swing.JPanel {
 
     private void btndetalleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btndetalleActionPerformed
         int seleccion = tblgestioncompras.getSelectedRow();
-        if(seleccion == -1)
-        {
+        if (seleccion == -1) {
             JOptionPane.showMessageDialog(this, "Seleccione una compra para ver el detalle",
                     "Detalle", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
-        int aceptar = JOptionPane.showConfirmDialog(null,"Ver Detalle","Detalle",JOptionPane.YES_NO_OPTION);
-        if(aceptar == JOptionPane.YES_OPTION)
-        {
-            String num_serie = tblgestioncompras.getValueAt(seleccion,0).toString();
+        int aceptar = JOptionPane.showConfirmDialog(this,
+                "¿Desea generar la boleta de esta compra?", "Detalle", JOptionPane.YES_NO_OPTION);
+        if (aceptar == JOptionPane.YES_OPTION) {
+            String num_serie = tblgestioncompras.getValueAt(seleccion, 0).toString();
             Compra compra = detalleDao.detalle_Compra(num_serie);
-            generar(compra, "BOLETA DE COMPRA DE PRODUCTOS");
+            if (compra == null) {
+                JOptionPane.showMessageDialog(this, "No se pudo cargar la compra.");
+                return;
+            }
+            generarCompra(compra, "BOLETA DE COMPRA DE PRODUCTOS");
         }
-        
     }//GEN-LAST:event_btndetalleActionPerformed
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBuscarCompra;
-    private javax.swing.JButton btnEliminarCliente;
+    private javax.swing.JButton btnEliminar;
     private javax.swing.JButton btnNuevaCompra;
     private javax.swing.JButton btndetalle;
     private javax.swing.JLabel jLabel1;
