@@ -1,26 +1,25 @@
 package principal;
-import Vista.formGeneral;
+import Vista.Login;
 import com.formdev.flatlaf.themes.FlatMacDarkLaf;
+import java.util.Scanner;
 import javax.swing.JOptionPane;
 import javax.swing.UIManager;
+import org.mindrot.jbcrypt.BCrypt;
 
 public class Principal {
     public static void main(String[] args) {
         try 
         {
+        
             UIManager.setLookAndFeel(new FlatMacDarkLaf());
-        }catch (Exception x)
+    }catch (Exception x)
         {
             JOptionPane.showMessageDialog(null,"ERROR ");
         }
+        Login lg = new Login();
+        lg.setLocationRelativeTo(null);
+        lg.setResizable(false);
+        lg.setVisible(true);
         
-        formGeneral form1 = new formGeneral();
-        form1.setTitle("Principal");
-        form1.setLocationRelativeTo(null);
-        form1.setResizable(false);
-        form1.setVisible(true);
-        
-        
-    }
-    
+     }
 }

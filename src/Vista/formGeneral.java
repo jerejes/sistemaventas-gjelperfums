@@ -2,520 +2,435 @@ package Vista;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import javax.swing.JPanel;
 import javax.swing.Timer;
-
-
+import javax.swing.JButton;
+import modelo.Usuario;
+import java.awt.Image;
+import javax.swing.ImageIcon;
 public class formGeneral extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(formGeneral.class.getName());
-
-    public formGeneral() {
+ // Estas dos variables van FUERA del método, al inicio de la clase
+    private Timer timerMenu;            // el "reloj" que repite el código
+    private boolean menuAbierto = true; // true = menú abierto, false = menú cerrado
+    private Usuario usuarioActual;
+    public formGeneral(Usuario us) 
+    {
         initComponents();
-        
-        
+        this.usuarioActual = us;
+        String nombre = usuarioActual.getEmpleado().getNombre();
+        btnClientes.setIcon(icono("/imagenes/users (1).png", 20));
+        lblUserlogo.setIcon(icono("/imagenes/user-circle.png",70));
+        lblfondo.setIcon(icono("/imagenes/fondo.png",700));
+        lblnombre.setText(nombre);
+        lblcargo.setText(usuarioActual.getEmpleado().getCargo());
+        lblimagenlogo.setIcon(icono("/imagenes/logo.png", 240,70));
+        btnProductos.setIcon(icono("/imagenes/perfume.png", 20));
+        btnVenta.setIcon(icono("/imagenes/shopping-cart.png", 20));
+        btnEmpleados.setIcon(icono("/imagenes/id-badge-2.png", 20));
+        btnProductos.setIcon(icono("/imagenes/perfume.png", 20));
+        btnInventario.setIcon(icono("/imagenes/box.png", 20));
+        btnProveedores.setIcon(icono("/imagenes/truck-delivery.png", 20));
+        btnUsuarios.setIcon(icono("/imagenes/user-cog.png", 20));
+        btnCompra.setIcon(icono("/imagenes/package.png", 20));
+        btndesplegarMenu.setIcon(icono("/imagenes/menu-2.png", 30));
+        DateTimeFormatter formato = DateTimeFormatter.ofPattern("HH:mm:ss");
+        new Timer(1000, e -> lblhora.setText(LocalTime.now().format(formato))).start();
+        lblhora.setIcon(icono("/imagenes/clock.png", 20));
+        lblhora.setIconTextGap(8);
+        aplicarPermisos();
+
+    }
+    private ImageIcon icono(String ruta, int ancho, int alto) {
+        Image img = new ImageIcon(getClass().getResource(ruta)).getImage();
+        return new ImageIcon(img.getScaledInstance(ancho, alto, Image.SCALE_SMOOTH));
+    }
+    private void aplicarPermisos() 
+    {
+        String cargo = usuarioActual.getEmpleado().getCargo();
+        switch (cargo) {
+        case "":
+            break;
+        case "SUPERVISOR":
+            ocultar(btnUsuarios);
+            break;
+        case "VENDEDOR":
+            ocultar(btnUsuarios, btnEmpleados, btnProveedores, btnCompra,btnProductos);
+            break;
+        case "ALMACENERO":
+            ocultar(btnUsuarios, btnEmpleados, btnClientes, btnVenta);
+            break;
+        default:
+            System.out.println("CARGO NO RECONOCIDO: "+cargo);
+        }
+        plbotones.revalidate();
+        plbotones.repaint();
     }
 
-
-    private void mostrarPanel(JPanel p) {
-
-    panelContenido.removeAll();
-
-    panelContenido.add(p, BorderLayout.CENTER);
-
-    panelContenido.revalidate();
-    panelContenido.repaint();
-}
+    private void ocultar(JButton...botones) 
+    {
+        for (JButton boton : botones) {
+             boton.setVisible(false);
+             plbotones.remove(boton);
+        }
+    }
+    private ImageIcon icono(String ruta, int tam) 
+    {
+    Image img = new ImageIcon(getClass().getResource(ruta)).getImage();
+    return new ImageIcon(img.getScaledInstance(tam, tam, java.awt.Image.SCALE_SMOOTH));
+    }
     
+    private void mostrarPanel(JPanel p) 
+    {
+        panelContenido.removeAll();
+        panelContenido.add(p, BorderLayout.CENTER);
+        panelContenido.revalidate();
+        panelContenido.repaint();
+    }
+
+    private void animarMenu() {
+
+        // 1. Si el reloj ya está funcionando, no hagas nada.
+        //    (Evita que el usuario haga clic dos veces y se mezclen dos animaciones)
+        if (timerMenu != null && timerMenu.isRunning()) {
+            return;
+        }
+
+        // 2. Decidir la META (hasta qué ancho tiene que llegar el menú)
+        int destino;
+        if (menuAbierto) {
+            destino = 0;     // está abierto, entonces queremos cerrarlo: meta = 0
+        } else {
+            destino = 300;   // está cerrado, entonces queremos abrirlo: meta = 300
+        }
+
+        // 3. Crear el reloj: "cada 10 ms ejecuta lo que hay entre llaves"
+        timerMenu = new Timer(10, e -> {
+
+            // 3.1 Ver cuánto mide el menú AHORA
+            int w = jPanel2.getPreferredSize().width;
+
+            // 3.2 Calcular el siguiente ancho
+            if (menuAbierto) {
+                w = w - 20;           // cerrando: restamos 20
+                if (w < destino) {    // si nos pasamos de la meta...
+                    w = destino;      // ...nos quedamos exactamente en la meta
+                }
+            } else {
+                w = w + 20;           // abriendo: sumamos 20
+                if (w > destino) {
+                    w = destino;
+                }
+            }
+
+            // 3.3 Aplicar el nuevo ancho y redibujar
+            jPanel2.setPreferredSize(new java.awt.Dimension(w, 100));
+            getContentPane().revalidate();  // "recalcula dónde va cada cosa"
+            getContentPane().repaint();     // "vuelve a dibujar la pantalla"
+
+            // 3.4 ¿Llegamos a la meta?
+            if (w == destino) {
+                timerMenu.stop();                 // apagar el reloj
+                menuAbierto = !menuAbierto;       // invertir estado (abierto <-> cerrado)
+            }
+        });
+
+        // 4. Encender el reloj (hasta aquí solo estaba preparado)
+        timerMenu.start();
+    }
     
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jPanel4 = new javax.swing.JPanel();
+        jPanel11 = new javax.swing.JPanel();
         jPanel1 = new javax.swing.JPanel();
-        panelMenu = new javax.swing.JPanel();
-        btnClientes = new javax.swing.JButton();
-        btnProductos = new javax.swing.JButton();
-        btnProveedores = new javax.swing.JButton();
-        btnEmpleados = new javax.swing.JButton();
-        btnBoletaPago = new javax.swing.JButton();
-        btnUsuarios = new javax.swing.JButton();
-        btnSalir = new javax.swing.JButton();
-        btnInfo = new javax.swing.JButton();
-        btnBoletaVenta1 = new javax.swing.JButton();
-        btnInventario = new javax.swing.JButton();
-        btnMenu = new javax.swing.JButton();
+        jPanel2 = new javax.swing.JPanel();
+        jPanel6 = new javax.swing.JPanel();
+        jPanel7 = new javax.swing.JPanel();
+        jPanel8 = new javax.swing.JPanel();
+        jPanel10 = new javax.swing.JPanel();
+        jPanel9 = new javax.swing.JPanel();
+        Panellogo = new javax.swing.JPanel();
+        jPanel12 = new javax.swing.JPanel();
+        jPanel14 = new javax.swing.JPanel();
+        lblimagenlogo = new javax.swing.JLabel();
+        jPanel13 = new javax.swing.JPanel();
+        lblUserlogo = new javax.swing.JLabel();
+        jPanel15 = new javax.swing.JPanel();
+        lblnombre = new javax.swing.JLabel();
+        lblcargo = new javax.swing.JLabel();
+        plbotones = new javax.swing.JPanel();
+        btnVenta = new modelo.BotonRedondeado();
+        btnProductos = new modelo.BotonRedondeado();
+        btnCompra = new modelo.BotonRedondeado();
+        btnClientes = new modelo.BotonRedondeado();
+        btnEmpleados = new modelo.BotonRedondeado();
+        btnProveedores = new modelo.BotonRedondeado();
+        btnInventario = new modelo.BotonRedondeado();
+        btnUsuarios = new modelo.BotonRedondeado();
+        jPanel3 = new javax.swing.JPanel();
+        jPanel5 = new javax.swing.JPanel();
+        btndesplegarMenu = new javax.swing.JButton();
+        lblhora = new javax.swing.JLabel();
         panelContenido = new javax.swing.JPanel();
+        lblfondo = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setBackground(new java.awt.Color(255, 255, 255));
-        getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        jPanel1.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel1.setPreferredSize(new java.awt.Dimension(900, 550));
-        jPanel1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+        jPanel1.setBackground(new java.awt.Color(0, 0, 0));
+        jPanel1.setLayout(new java.awt.BorderLayout());
+        getContentPane().add(jPanel1, java.awt.BorderLayout.PAGE_START);
 
-        panelMenu.setBackground(new java.awt.Color(0, 0, 60));
-        panelMenu.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+        jPanel2.setBackground(new java.awt.Color(0, 0, 0));
+        jPanel2.setPreferredSize(new java.awt.Dimension(300, 100));
+        jPanel2.setLayout(new java.awt.BorderLayout());
 
-        btnClientes.setBackground(new java.awt.Color(0, 0, 60));
-        btnClientes.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        btnClientes.setForeground(new java.awt.Color(240, 240, 240));
-        btnClientes.setText("Clientes");
-        btnClientes.setBorder(null);
-        btnClientes.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
-                btnClientesMouseEntered(evt);
-            }
-            public void mouseExited(java.awt.event.MouseEvent evt) {
-                btnClientesMouseExited(evt);
-            }
-        });
-        btnClientes.addActionListener(this::btnClientesActionPerformed);
-        panelMenu.add(btnClientes, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 70, 180, 30));
+        jPanel6.setBackground(new java.awt.Color(0, 0, 0));
+        jPanel6.setLayout(new java.awt.BorderLayout());
 
-        btnProductos.setBackground(new java.awt.Color(0, 0, 60));
-        btnProductos.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        btnProductos.setForeground(new java.awt.Color(240, 240, 240));
+        jPanel7.setBackground(new java.awt.Color(0, 0, 0));
+        jPanel6.add(jPanel7, java.awt.BorderLayout.LINE_START);
+
+        jPanel8.setBackground(new java.awt.Color(0, 0, 0));
+        jPanel8.setLayout(new java.awt.BorderLayout());
+
+        jPanel10.setBackground(new java.awt.Color(0, 0, 0));
+        jPanel8.add(jPanel10, java.awt.BorderLayout.PAGE_START);
+
+        jPanel6.add(jPanel8, java.awt.BorderLayout.LINE_END);
+
+        jPanel9.setBackground(new java.awt.Color(0, 0, 0));
+        jPanel9.setLayout(new java.awt.BorderLayout());
+
+        Panellogo.setBackground(new java.awt.Color(0, 0, 0));
+        Panellogo.setPreferredSize(new java.awt.Dimension(200, 100));
+        Panellogo.setLayout(new java.awt.BorderLayout());
+
+        jPanel12.setBackground(new java.awt.Color(0, 0, 0));
+        jPanel12.setPreferredSize(new java.awt.Dimension(20, 100));
+        Panellogo.add(jPanel12, java.awt.BorderLayout.LINE_START);
+
+        jPanel14.setBackground(new java.awt.Color(0, 0, 0));
+        jPanel14.setPreferredSize(new java.awt.Dimension(100, 30));
+        jPanel14.setLayout(new java.awt.BorderLayout());
+        Panellogo.add(jPanel14, java.awt.BorderLayout.PAGE_START);
+        Panellogo.add(lblimagenlogo, java.awt.BorderLayout.CENTER);
+
+        jPanel9.add(Panellogo, java.awt.BorderLayout.PAGE_START);
+
+        jPanel13.setBackground(new java.awt.Color(0, 0, 0));
+        jPanel13.setLayout(new java.awt.GridLayout(2, 0));
+
+        lblUserlogo.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jPanel13.add(lblUserlogo);
+
+        jPanel15.setBackground(new java.awt.Color(0, 0, 0));
+        jPanel15.setLayout(new java.awt.GridLayout(2, 0));
+
+        lblnombre.setBackground(new java.awt.Color(0, 0, 0));
+        lblnombre.setFont(new java.awt.Font("Verdana Pro Cond Semibold", 0, 14)); // NOI18N
+        lblnombre.setForeground(new java.awt.Color(255, 255, 255));
+        lblnombre.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jPanel15.add(lblnombre);
+
+        lblcargo.setBackground(new java.awt.Color(0, 0, 0));
+        lblcargo.setFont(new java.awt.Font("Verdana Pro Cond Semibold", 0, 14)); // NOI18N
+        lblcargo.setForeground(new java.awt.Color(255, 255, 255));
+        lblcargo.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jPanel15.add(lblcargo);
+
+        jPanel13.add(jPanel15);
+
+        jPanel9.add(jPanel13, java.awt.BorderLayout.PAGE_END);
+
+        plbotones.setBackground(new java.awt.Color(0, 0, 0));
+        plbotones.setLayout(new java.awt.GridLayout(9, 0));
+
+        btnVenta.setBackground(new java.awt.Color(0, 0, 0));
+        btnVenta.setFont(new java.awt.Font("Swis721 Cn BT", 1, 18)); // NOI18N
+        btnVenta.setForeground(new java.awt.Color(255, 255, 255));
+        btnVenta.setText("Venta");
+        btnVenta.setBorder(null);
+        btnVenta.addActionListener(this::btnVentaActionPerformed);
+        plbotones.add(btnVenta);
+
+        btnProductos.setBackground(new java.awt.Color(0, 0, 0));
+        btnProductos.setFont(new java.awt.Font("Swis721 Cn BT", 1, 18)); // NOI18N
+        btnProductos.setForeground(new java.awt.Color(255, 255, 255));
         btnProductos.setText("Productos");
         btnProductos.setBorder(null);
-        btnProductos.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
-                btnProductosMouseEntered(evt);
-            }
-            public void mouseExited(java.awt.event.MouseEvent evt) {
-                btnProductosMouseExited(evt);
-            }
-        });
         btnProductos.addActionListener(this::btnProductosActionPerformed);
-        panelMenu.add(btnProductos, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 100, 180, 30));
+        plbotones.add(btnProductos);
 
-        btnProveedores.setBackground(new java.awt.Color(0, 0, 60));
-        btnProveedores.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        btnProveedores.setForeground(new java.awt.Color(240, 240, 240));
-        btnProveedores.setText("Proveedores");
-        btnProveedores.setBorder(null);
-        btnProveedores.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
-                btnProveedoresMouseEntered(evt);
-            }
-            public void mouseExited(java.awt.event.MouseEvent evt) {
-                btnProveedoresMouseExited(evt);
-            }
-        });
-        btnProveedores.addActionListener(this::btnProveedoresActionPerformed);
-        panelMenu.add(btnProveedores, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 130, 180, 30));
+        btnCompra.setBackground(new java.awt.Color(0, 0, 0));
+        btnCompra.setFont(new java.awt.Font("Swis721 Cn BT", 1, 18)); // NOI18N
+        btnCompra.setForeground(new java.awt.Color(255, 255, 255));
+        btnCompra.setText("Compra");
+        btnCompra.setBorder(null);
+        btnCompra.addActionListener(this::btnCompraActionPerformed);
+        plbotones.add(btnCompra);
 
-        btnEmpleados.setBackground(new java.awt.Color(0, 0, 60));
-        btnEmpleados.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        btnEmpleados.setForeground(new java.awt.Color(240, 240, 240));
+        btnClientes.setBackground(new java.awt.Color(0, 0, 0));
+        btnClientes.setFont(new java.awt.Font("Swis721 Cn BT", 1, 18)); // NOI18N
+        btnClientes.setForeground(new java.awt.Color(255, 255, 255));
+        btnClientes.setText("Clientes");
+        btnClientes.setBorder(null);
+        btnClientes.addActionListener(this::btnClientesActionPerformed);
+        plbotones.add(btnClientes);
+
+        btnEmpleados.setBackground(new java.awt.Color(0, 0, 0));
+        btnEmpleados.setFont(new java.awt.Font("Swis721 Cn BT", 1, 18)); // NOI18N
+        btnEmpleados.setForeground(new java.awt.Color(255, 255, 255));
         btnEmpleados.setText("Empleados");
         btnEmpleados.setBorder(null);
-        btnEmpleados.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
-                btnEmpleadosMouseEntered(evt);
-            }
-            public void mouseExited(java.awt.event.MouseEvent evt) {
-                btnEmpleadosMouseExited(evt);
-            }
-        });
         btnEmpleados.addActionListener(this::btnEmpleadosActionPerformed);
-        panelMenu.add(btnEmpleados, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 160, 180, 30));
+        plbotones.add(btnEmpleados);
 
-        btnBoletaPago.setBackground(new java.awt.Color(0, 0, 60));
-        btnBoletaPago.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        btnBoletaPago.setForeground(new java.awt.Color(240, 240, 240));
-        btnBoletaPago.setText("Boletas de Pago");
-        btnBoletaPago.setBorder(null);
-        btnBoletaPago.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
-                btnBoletaPagoMouseEntered(evt);
-            }
-            public void mouseExited(java.awt.event.MouseEvent evt) {
-                btnBoletaPagoMouseExited(evt);
-            }
-        });
-        btnBoletaPago.addActionListener(this::btnBoletaPagoActionPerformed);
-        panelMenu.add(btnBoletaPago, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 190, 180, 30));
+        btnProveedores.setBackground(new java.awt.Color(0, 0, 0));
+        btnProveedores.setFont(new java.awt.Font("Swis721 Cn BT", 1, 18)); // NOI18N
+        btnProveedores.setForeground(new java.awt.Color(255, 255, 255));
+        btnProveedores.setText("Proveedores");
+        btnProveedores.setBorder(null);
+        btnProveedores.addActionListener(this::btnProveedoresActionPerformed);
+        plbotones.add(btnProveedores);
 
-        btnUsuarios.setBackground(new java.awt.Color(0, 0, 60));
-        btnUsuarios.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        btnUsuarios.setForeground(new java.awt.Color(240, 240, 240));
-        btnUsuarios.setText("Usuarios");
-        btnUsuarios.setBorder(null);
-        btnUsuarios.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
-                btnUsuariosMouseEntered(evt);
-            }
-            public void mouseExited(java.awt.event.MouseEvent evt) {
-                btnUsuariosMouseExited(evt);
-            }
-        });
-        btnUsuarios.addActionListener(this::btnUsuariosActionPerformed);
-        panelMenu.add(btnUsuarios, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 280, 180, 30));
-
-        btnSalir.setBackground(new java.awt.Color(0, 0, 60));
-        btnSalir.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        btnSalir.setForeground(new java.awt.Color(240, 240, 240));
-        btnSalir.setText("Salir");
-        btnSalir.setBorder(null);
-        btnSalir.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                btnSalirMouseClicked(evt);
-            }
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
-                btnSalirMouseEntered(evt);
-            }
-            public void mouseExited(java.awt.event.MouseEvent evt) {
-                btnSalirMouseExited(evt);
-            }
-        });
-        panelMenu.add(btnSalir, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 510, 180, 40));
-
-        btnInfo.setBackground(new java.awt.Color(0, 0, 60));
-        btnInfo.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        btnInfo.setForeground(new java.awt.Color(240, 240, 240));
-        btnInfo.setText("Información");
-        btnInfo.setBorder(null);
-        btnInfo.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
-                btnInfoMouseEntered(evt);
-            }
-            public void mouseExited(java.awt.event.MouseEvent evt) {
-                btnInfoMouseExited(evt);
-            }
-        });
-        btnInfo.addActionListener(this::btnInfoActionPerformed);
-        panelMenu.add(btnInfo, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 470, 180, 40));
-
-        btnBoletaVenta1.setBackground(new java.awt.Color(0, 0, 60));
-        btnBoletaVenta1.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        btnBoletaVenta1.setForeground(new java.awt.Color(240, 240, 240));
-        btnBoletaVenta1.setText("Boletas de Venta");
-        btnBoletaVenta1.setBorder(null);
-        btnBoletaVenta1.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
-                btnBoletaVenta1MouseEntered(evt);
-            }
-            public void mouseExited(java.awt.event.MouseEvent evt) {
-                btnBoletaVenta1MouseExited(evt);
-            }
-        });
-        btnBoletaVenta1.addActionListener(this::btnBoletaVenta1ActionPerformed);
-        panelMenu.add(btnBoletaVenta1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 220, 180, 30));
-
-        btnInventario.setBackground(new java.awt.Color(0, 0, 60));
-        btnInventario.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        btnInventario.setForeground(new java.awt.Color(240, 240, 240));
+        btnInventario.setBackground(new java.awt.Color(0, 0, 0));
+        btnInventario.setFont(new java.awt.Font("Swis721 Cn BT", 1, 18)); // NOI18N
+        btnInventario.setForeground(new java.awt.Color(255, 255, 255));
         btnInventario.setText("Inventario");
         btnInventario.setBorder(null);
-        btnInventario.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
-                btnInventarioMouseEntered(evt);
-            }
-            public void mouseExited(java.awt.event.MouseEvent evt) {
-                btnInventarioMouseExited(evt);
-            }
-        });
         btnInventario.addActionListener(this::btnInventarioActionPerformed);
-        panelMenu.add(btnInventario, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 250, 180, 30));
+        plbotones.add(btnInventario);
 
-        jPanel1.add(panelMenu, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 180, 550));
+        btnUsuarios.setBackground(new java.awt.Color(0, 0, 0));
+        btnUsuarios.setFont(new java.awt.Font("Swis721 Cn BT", 1, 18)); // NOI18N
+        btnUsuarios.setForeground(new java.awt.Color(255, 255, 255));
+        btnUsuarios.setText("Usuarios");
+        btnUsuarios.setBorder(null);
+        btnUsuarios.addActionListener(this::btnUsuariosActionPerformed);
+        plbotones.add(btnUsuarios);
 
-        btnMenu.setBackground(new java.awt.Color(0, 0, 60));
-        btnMenu.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
-        btnMenu.setForeground(new java.awt.Color(240, 240, 240));
-        btnMenu.setText("<");
-        btnMenu.setToolTipText("");
-        btnMenu.setBorder(javax.swing.BorderFactory.createCompoundBorder());
-        btnMenu.addActionListener(this::btnMenuActionPerformed);
-        jPanel1.add(btnMenu, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 0, -1, 30));
+        jPanel9.add(plbotones, java.awt.BorderLayout.CENTER);
+        plbotones.getAccessibleContext().setAccessibleName("");
+
+        jPanel6.add(jPanel9, java.awt.BorderLayout.CENTER);
+
+        jPanel2.add(jPanel6, java.awt.BorderLayout.CENTER);
+
+        getContentPane().add(jPanel2, java.awt.BorderLayout.LINE_START);
+
+        jPanel3.setBackground(new java.awt.Color(0, 0, 0));
+        jPanel3.setLayout(new java.awt.BorderLayout());
+
+        jPanel5.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel5.setPreferredSize(new java.awt.Dimension(100, 30));
+        jPanel5.setLayout(new java.awt.BorderLayout());
+
+        btndesplegarMenu.setBackground(new java.awt.Color(255, 255, 255));
+        btndesplegarMenu.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
+        btndesplegarMenu.setForeground(new java.awt.Color(240, 240, 240));
+        btndesplegarMenu.setToolTipText("");
+        btndesplegarMenu.setBorder(javax.swing.BorderFactory.createCompoundBorder());
+        btndesplegarMenu.addActionListener(this::btndesplegarMenuActionPerformed);
+        jPanel5.add(btndesplegarMenu, java.awt.BorderLayout.LINE_START);
+
+        lblhora.setFont(new java.awt.Font("Verdana Pro Cond Semibold", 0, 18)); // NOI18N
+        lblhora.setForeground(new java.awt.Color(0, 0, 0));
+        lblhora.setPreferredSize(new java.awt.Dimension(120, 23));
+        jPanel5.add(lblhora, java.awt.BorderLayout.LINE_END);
+
+        jPanel3.add(jPanel5, java.awt.BorderLayout.PAGE_START);
 
         panelContenido.setBackground(new java.awt.Color(255, 255, 255));
         panelContenido.setLayout(new java.awt.BorderLayout());
-        jPanel1.add(panelContenido, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 30, 920, 520));
 
-        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1100, 550));
+        lblfondo.setForeground(new java.awt.Color(0, 0, 0));
+        lblfondo.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        panelContenido.add(lblfondo, java.awt.BorderLayout.CENTER);
+
+        jPanel3.add(panelContenido, java.awt.BorderLayout.CENTER);
+
+        getContentPane().add(jPanel3, java.awt.BorderLayout.CENTER);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-
-// <editor-fold defaultstate="collapsed" desc="">
-// </editor-fold>
-    
-    
-// <editor-fold defaultstate="collapsed" desc="Boton Salir">
-    private void btnSalirMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnSalirMouseClicked
-        System.exit(0);
-    }//GEN-LAST:event_btnSalirMouseClicked
-
-    private void btnSalirMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnSalirMouseEntered
-        btnSalir.setBackground(new Color(250,250,250));
-        btnSalir.setForeground(new Color(0,0,60));
-    }//GEN-LAST:event_btnSalirMouseEntered
-
-    private void btnSalirMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnSalirMouseExited
-        btnSalir.setBackground(new Color(0,0,60));
-        btnSalir.setForeground(new Color(240,240,240));
-    }//GEN-LAST:event_btnSalirMouseExited
-// </editor-fold>
-
-    
-    
-    
-    
-// <editor-fold defaultstate="collapsed" desc="Botón Menú">
-    private boolean menuAbierto = true;
-
-    private void btnMenuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMenuActionPerformed
-         btnMenu.setEnabled(false);
-
-    int anchoMenu = panelMenu.getWidth();
-    boolean cerrar = panelMenu.getX() >= 0;
-
-    Timer timer = new Timer(5, null);
-    timer.addActionListener(e -> {
-
-        int xMenu = panelMenu.getX();
-        int xBoton = btnMenu.getX();
-
-        if (cerrar) {
-            // CERRAR
-            if (xMenu > -anchoMenu) {
-                panelMenu.setLocation(xMenu - 5, 0);
-                btnMenu.setLocation(xBoton - 5, btnMenu.getY());
-            } else {
-                panelMenu.setLocation(-anchoMenu, 0);
-                btnMenu.setLocation(0, btnMenu.getY());
-
-                btnMenu.setEnabled(true);
-                timer.stop();
-            }
-        } else {
-            // ABRIR
-            if (xMenu < 0) {
-                panelMenu.setLocation(xMenu + 5, 0);
-                btnMenu.setLocation(xBoton + 5, btnMenu.getY());
-            } else {
-                panelMenu.setLocation(0, 0);
-                btnMenu.setLocation(anchoMenu, btnMenu.getY());
-
-                btnMenu.setEnabled(true);
-                timer.stop();
-            }
-        }
-    });
-
-    timer.start();
-    }//GEN-LAST:event_btnMenuActionPerformed
-// </editor-fold>
-
-    
-    
-    
-    
-// <editor-fold defaultstate="collapsed" desc="Boton Clientes">    
-    
-    private void btnClientesMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnClientesMouseEntered
-        btnClientes.setBackground(new Color(250,250,250));
-        btnClientes.setForeground(new Color(0,0,60));
-    }//GEN-LAST:event_btnClientesMouseEntered
-
-    private void btnClientesMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnClientesMouseExited
-        btnClientes.setBackground(new Color(0,0,60));
-        btnClientes.setForeground(new Color(240,240,240));
-    }//GEN-LAST:event_btnClientesMouseExited
+    private void btndesplegarMenuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btndesplegarMenuActionPerformed
+        animarMenu();
+    }//GEN-LAST:event_btndesplegarMenuActionPerformed
 
     private void btnClientesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClientesActionPerformed
-        mostrarPanel(new panelClientes());
+        mostrarPanel(new PanelCliente());
     }//GEN-LAST:event_btnClientesActionPerformed
-// </editor-fold>
-    
-    
-    
-    
-    
-// <editor-fold defaultstate="collapsed" desc="Boton Productos">
-    private void btnProductosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProductosActionPerformed
-        mostrarPanel(new panelProductos());
-    }//GEN-LAST:event_btnProductosActionPerformed
 
-    private void btnProductosMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnProductosMouseEntered
-        btnProductos.setBackground(new Color(250,250,250));
-        btnProductos.setForeground(new Color(0,0,60));
-    }//GEN-LAST:event_btnProductosMouseEntered
- 
-    private void btnProductosMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnProductosMouseExited
-        btnProductos.setBackground(new Color(0,0,60));
-        btnProductos.setForeground(new Color(240,240,240));
-    }//GEN-LAST:event_btnProductosMouseExited
-// </editor-fold>
-
-    
-    
-    
-    
-// <editor-fold defaultstate="collapsed" desc="Boton Proveedores">
     private void btnProveedoresActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProveedoresActionPerformed
-        mostrarPanel(new panelProveedores());
+        mostrarPanel(new PanelProveedores());
     }//GEN-LAST:event_btnProveedoresActionPerformed
 
-    private void btnProveedoresMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnProveedoresMouseEntered
-        btnProveedores.setBackground(new Color(250,250,250));
-        btnProveedores.setForeground(new Color(0,0,60));
-    }//GEN-LAST:event_btnProveedoresMouseEntered
-
-    private void btnProveedoresMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnProveedoresMouseExited
-        btnProveedores.setBackground(new Color(0,0,60));
-        btnProveedores.setForeground(new Color(240,240,240));
-    }//GEN-LAST:event_btnProveedoresMouseExited
-// </editor-fold>    
-    
-    
-    
-    
-    
-// <editor-fold defaultstate="collapsed" desc="Boton Empleados">
     private void btnEmpleadosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEmpleadosActionPerformed
-        mostrarPanel(new panelEmpleados());
+        mostrarPanel(new PanelEmpledos());
     }//GEN-LAST:event_btnEmpleadosActionPerformed
 
-    private void btnEmpleadosMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnEmpleadosMouseEntered
-        btnEmpleados.setBackground(new Color(250,250,250));
-        btnEmpleados.setForeground(new Color(0,0,60));
-    }//GEN-LAST:event_btnEmpleadosMouseEntered
+    private void btnCompraActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCompraActionPerformed
+        mostrarPanel(new PanelCompra());
+    }//GEN-LAST:event_btnCompraActionPerformed
 
-    private void btnEmpleadosMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnEmpleadosMouseExited
-        btnEmpleados.setBackground(new Color(0,0,60));
-        btnEmpleados.setForeground(new Color(240,240,240));
-    }//GEN-LAST:event_btnEmpleadosMouseExited
-// </editor-fold>    
+    private void btnProductosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProductosActionPerformed
+        mostrarPanel(new PanelProd());
+    }//GEN-LAST:event_btnProductosActionPerformed
 
-    
-    
-    
-    
-// <editor-fold defaultstate="collapsed" desc="Boton Boleta Pago">
-    private void btnBoletaPagoMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnBoletaPagoMouseEntered
-        btnBoletaPago.setBackground(new Color(250,250,250));
-        btnBoletaPago.setForeground(new Color(0,0,60));
-    }//GEN-LAST:event_btnBoletaPagoMouseEntered
+    private void btnVentaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVentaActionPerformed
+        mostrarPanel(new PanelVen());
+    }//GEN-LAST:event_btnVentaActionPerformed
 
-    private void btnBoletaPagoMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnBoletaPagoMouseExited
-        btnBoletaPago.setBackground(new Color(0,0,60));
-        btnBoletaPago.setForeground(new Color(240,240,240));
-    }//GEN-LAST:event_btnBoletaPagoMouseExited
-
-    private void btnBoletaPagoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBoletaPagoActionPerformed
-        mostrarPanel(new panelBoletaPago());
-    }//GEN-LAST:event_btnBoletaPagoActionPerformed
-// </editor-fold>
-
-    
-    
-    
-    
-// <editor-fold defaultstate="collapsed" desc="Boton Usuarios">    
     private void btnUsuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUsuariosActionPerformed
         mostrarPanel(new panelUsuarios());
     }//GEN-LAST:event_btnUsuariosActionPerformed
 
-    private void btnUsuariosMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnUsuariosMouseEntered
-        btnUsuarios.setBackground(new Color(250,250,250));
-        btnUsuarios.setForeground(new Color(0,0,60));
-    }//GEN-LAST:event_btnUsuariosMouseEntered
-
-    private void btnUsuariosMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnUsuariosMouseExited
-        btnUsuarios.setBackground(new Color(0,0,60));
-        btnUsuarios.setForeground(new Color(240,240,240));
-    }//GEN-LAST:event_btnUsuariosMouseExited
-// </editor-fold>    
-    
-    
-    
-    
-    
-// <editor-fold defaultstate="collapsed" desc="Boton Información">
-    private void btnInfoMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnInfoMouseEntered
-        btnInfo.setBackground(new Color(250,250,250));
-        btnInfo.setForeground(new Color(0,0,60));
-    }//GEN-LAST:event_btnInfoMouseEntered
-
-    private void btnInfoMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnInfoMouseExited
-        btnInfo.setBackground(new Color(0,0,60));
-        btnInfo.setForeground(new Color(240,240,240));
-    }//GEN-LAST:event_btnInfoMouseExited
-   
-    private void btnInfoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInfoActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnInfoActionPerformed
-// </editor-fold>
-
-
-
-
-
-// <editor-fold  desc="Boton Boleta Venta">
-    private void btnBoletaVenta1MouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnBoletaVenta1MouseEntered
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnBoletaVenta1MouseEntered
-
-    private void btnBoletaVenta1MouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnBoletaVenta1MouseExited
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnBoletaVenta1MouseExited
-
-    private void btnBoletaVenta1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBoletaVenta1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnBoletaVenta1ActionPerformed
-// </editor-fold>
-    
-    
-    
-    
-    
-// <editor-fold defaultstate="collapsed" desc="Boton Inventario">
-    private void btnInventarioMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnInventarioMouseEntered
-        btnInventario.setBackground(new Color(250,250,250));
-        btnInventario.setForeground(new Color(0,0,60));
-    }//GEN-LAST:event_btnInventarioMouseEntered
-
-    private void btnInventarioMouseExited(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnInventarioMouseExited
-        btnInventario.setBackground(new Color(0,0,60));
-        btnInventario.setForeground(new Color(240,240,240));
-    }//GEN-LAST:event_btnInventarioMouseExited
-
     private void btnInventarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInventarioActionPerformed
         mostrarPanel(new panelInventario());
     }//GEN-LAST:event_btnInventarioActionPerformed
-// </editor-fold>
-    
-    
-    
-    
 
     
-    
-    
-    
-    
-    
-    
-    
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnBoletaPago;
-    private javax.swing.JButton btnBoletaVenta1;
+    private javax.swing.JPanel Panellogo;
     private javax.swing.JButton btnClientes;
+    private javax.swing.JButton btnCompra;
     private javax.swing.JButton btnEmpleados;
-    private javax.swing.JButton btnInfo;
     private javax.swing.JButton btnInventario;
-    private javax.swing.JButton btnMenu;
     private javax.swing.JButton btnProductos;
     private javax.swing.JButton btnProveedores;
-    private javax.swing.JButton btnSalir;
     private javax.swing.JButton btnUsuarios;
+    private javax.swing.JButton btnVenta;
+    private javax.swing.JButton btndesplegarMenu;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel10;
+    private javax.swing.JPanel jPanel11;
+    private javax.swing.JPanel jPanel12;
+    private javax.swing.JPanel jPanel13;
+    private javax.swing.JPanel jPanel14;
+    private javax.swing.JPanel jPanel15;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel3;
+    private javax.swing.JPanel jPanel4;
+    private javax.swing.JPanel jPanel5;
+    private javax.swing.JPanel jPanel6;
+    private javax.swing.JPanel jPanel7;
+    private javax.swing.JPanel jPanel8;
+    private javax.swing.JPanel jPanel9;
+    private javax.swing.JLabel lblUserlogo;
+    private javax.swing.JLabel lblcargo;
+    private javax.swing.JLabel lblfondo;
+    private javax.swing.JLabel lblhora;
+    private javax.swing.JLabel lblimagenlogo;
+    private javax.swing.JLabel lblnombre;
     private javax.swing.JPanel panelContenido;
-    private javax.swing.JPanel panelMenu;
+    private javax.swing.JPanel plbotones;
     // End of variables declaration//GEN-END:variables
 }
