@@ -1,0 +1,86 @@
+3. APLICACIÓN GJELPERFUMS
+
+3.1. Apertura del proyecto en NetBeans
+Una vez configurada la base de datos SQL Server, se debe abrir el entorno de desarrollo NetBeans para ejecutar la aplicación.
+
+Procedimiento:
+
+A. Iniciar Apache NetBeans.
+
+B. Seleccionar la opción Archivo → Abrir proyecto.
+
+C. Buscar la carpeta donde se encuentra el proyecto Proyecto_PerfumesG5.
+
+D. Seleccionar el proyecto y presionar Abrir proyecto.
+
+E. Verificar que el proyecto se haya cargado correctamente y que se encuentren disponibles sus paquetes, formularios y librerías.
+
+F. Comprobar que las librerías externas ubicadas en la carpeta lib/ estén correctamente agregadas a las bibliotecas del proyecto.
+
+3.2. Verificación de la conexión con SQL Server
+
+Antes de ejecutar la aplicación, se debe verificar que la conexión entre Java y SQL Server esté correctamente configurada.
+
+Procedimiento:
+
+A. Ubicar el paquete conexionSqlServer dentro del proyecto.
+
+B. Abrir la clase encargada de establecer la conexión con la base de datos.
+
+C. Verificar que la dirección del servidor, el puerto, el nombre de la base de datos y las credenciales sean correctos.
+
+D. Comprobar que el usuario de SQL Server indicado en la conexión exista y esté habilitado.
+
+E. Verificar que dicho usuario tenga los permisos necesarios para acceder a la base de datos BD_GJELPERFUMS.
+
+La cadena de conexión debe contener los datos correspondientes al servidor configurado. Por ejemplo:
+
+String url = "jdbc:sqlserver://localhost:1433;"
+        + "databaseName=BD_GJELPERFUMS;"
+        + "encrypt=true;"
+        + "trustServerCertificate=true";
+
+String usuario = "usuario_app";
+String clave = "tu_clave";
+
+3.3. Ejecución de la aplicación
+Después de verificar la conexión:
+
+Procedimiento:
+
+A. Regresar a la ventana principal de NetBeans.
+
+B. Comprobar que el proyecto no presente errores de compilación.
+
+C. Hacer clic derecho sobre Proyecto_PerfumesG5.
+
+D. Seleccionar Ejecutar (Run) o presionar la tecla F6.
+
+E. Esperar a que se cargue la ventana de inicio de sesión.
+
+F. Verificar que aparezca la pantalla de acceso al sistema GJELPERFUMS.
+
+3.4. Inicio de sesión como administrador
+Para ingresar por primera vez, se deben utilizar las credenciales del usuario 
+administrador creado previamente mediante los scripts SQL de la base de datos.
+
+Credenciales iniciales:
+
+Usuario: ADMINGJELPERFUMS
+
+Contraseña: Jeremuy1234!
+
+Rol: Administrador.
+
+El inicio de sesión también permite utilizar el correo electrónico del empleado, siempre que corresponda a un usuario registrado.
+
+
+Procedimiento:
+
+A. Ingresar las credenciales correspondientes en los campos de usuario y contraseña.
+
+B. Presionar el botón Iniciar sesión.
+
+C. Esperar a que el sistema valide las credenciales ingresadas.
+
+D. Si los datos son correctos, el sistema permitirá el acceso a la interfaz principal con los permisos correspondientes al administrador.

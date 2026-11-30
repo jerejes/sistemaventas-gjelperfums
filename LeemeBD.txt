@@ -1,0 +1,40 @@
+2. Instalación y configuración de la base de datos
+Para el correcto funcionamiento del sistema GJELPERFUMS, es necesario contar con SQL Server
+instalado y configurado en el equipo. Asimismo, se debe habilitar la conexión mediante el 
+puerto TCP 1433, permitiendo que la aplicación Java se conecte correctamente con la base de datos.
+
+2.1. Configuración de SQL Server
+Antes de ejecutar la aplicación, se debe verificar que SQL Server esté instalado y que el servicio 
+de base de datos se encuentre iniciado. También es necesario habilitar el protocolo TCP/IP y
+configurar el puerto 1433, asegurando que el servidor permita conexiones desde la aplicación.
+
+2.2. Creación de la base de datos
+Una vez configurado SQL Server, se debe abrir SQL Server Management Studio (SSMS) y ejecutar
+el script SQL ubicado en la carpeta sql/ del repositorio.
+El script de creación de la base de datos se encarga de generar la base de datos BD_GJELPERFUMS, 
+así como los esquemas y las tablas necesarias para almacenar la información del sistema, 
+incluyendo los módulos de catálogo, ventas, compras y recursos humanos.
+2.3. Registro del usuario administrador
+
+Es importante ejecutar las instrucciones SQL correspondientes a la inserción del primer empleado
+y usuario administrador, ya que estas permiten contar con las credenciales
+ necesarias para acceder al sistema por primera vez.
+Este usuario dispone de los permisos correspondientes al rol de administrador, 
+permitiéndole acceder a las funcionalidades habilitadas para dicho perfil.
+
+2.4. Creación de vistas y procedimientos almacenados
+Después de crear la base de datos y registrar al usuario administrador, se deben ejecutar 
+los scripts correspondientes a las vistas y procedimientos almacenados.
+
+Estos objetos permiten realizar consultas y operaciones requeridas por la aplicación, 
+facilitando la comunicación entre el sistema Java y la base de datos, y asegurando el
+ correcto funcionamiento de los distintos módulos.
+
+Se recomienda ejecutar los scripts en el orden establecido dentro de la carpeta sql/ para evitar errores o dependencias pendientes.
+
+2.5. Verificación de la configuración
+Finalmente, se debe comprobar que la base de datos haya sido creada correctamente, que las tablas,
+ esquemas, vistas y procedimientos almacenados estén disponibles, y que el usuario administrador 
+haya sido registrado satisfactoriamente.
+
+Una vez completados estos pasos, la base de datos estará preparada para ser utilizada por la aplicación GJELPERFUMS.

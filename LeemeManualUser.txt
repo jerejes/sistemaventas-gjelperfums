@@ -1,0 +1,216 @@
+MANUAL DE USUARIO – GJELPERFUMS
+
+Proyecto: Proyecto_PerfumesG5
+Sistema: GJELPERFUMS – Gestión de una perfumería y accesorios
+Versión: 1.1
+Tecnologías: Java Swing y SQL Server
+
+1. DESCRIPCIÓN GENERAL
+
+GJELPERFUMS es un sistema de escritorio desarrollado en Java Swing con conexión a SQL Server, 
+diseñado para gestionar las principales operaciones de una perfumería y tienda de accesorios.
+El aplicativo permite administrar proveedores, clientes, empleados, productos, compras, ventas,
+ inventario y usuarios. Además, cuenta con un sistema de autenticación y control de 
+acceso basado en roles, que restringe las funcionalidades disponibles según el cargo del empleado.
+
+2. acceso como administrador
+Para el primer ingreso se debe utilizar la cuenta de administrador creada previamente mediante los scripts SQL.
+
+Usuario: ADMINGJELPERFUMS
+
+Contraseña inicial: Jeremuy1234!
+
+Cargo: ADMINISTRADOR
+El administrador cuenta con acceso a todos los módulos y puede registrar nuevos empleados y crear sus respectivas cuentas de usuario.
+
+
+3. ROLES Y PERMISOS
+El sistema dispone de cuatro perfiles de acceso:
+
+3.1. Administrador: Tiene acceso a los ocho módulos del sistema. Puede gestionar 
+toda la información, registrar empleados y crear cuentas de usuario.
+
+3.2. Supervisor: Tiene acceso a los módulos de proveedores, clientes, empleados, 
+productos, compras, ventas e inventario. No tiene acceso al módulo de usuarios.
+
+3.3. Vendedor: Tiene acceso a los módulos de clientes, ventas e inventario.
+ No puede acceder a proveedores, empleados, productos, compras ni usuarios.
+
+3.4. Almacenero: Tiene acceso a los módulos de proveedores, productos, 
+compras e inventario. No puede acceder a clientes, empleados, ventas ni usuarios.
+
+
+4. DESCRIPCIÓN DE LOS MÓDULOS
+
+4.1. MÓDULO DE PROVEEDORES
+
+Permite administrar la información de los proveedores que suministran productos al negocio.
+Funciones principales:
+A. Registrar: permite ingresar un nuevo proveedor con sus datos, como nombre de empresa, RUC, teléfono y dirección.
+B. Buscar: permite localizar proveedores registrados.
+C. Modificar: permite actualizar la información de un proveedor.
+D. Desactivar: permite cambiar el estado del proveedor a INACTIVO.
+E. Reactivar: permite habilitar nuevamente un proveedor desactivado.
+Consideración: Los proveedores que se encuentren en estado INACTIVO no estarán disponibles para realizar nuevas compras.
+
+
+4.2. MÓDULO DE CLIENTES
+Permite gestionar la información de los clientes que realizan compras en el negocio.
+
+Funciones principales:
+A. Registrar: permite ingresar nuevos clientes al sistema.
+B. Buscar: permite localizar clientes por su información.
+C. Modificar: permite actualizar los datos personales de los clientes.
+D. Desactivar: permite cambiar el estado del cliente a INACTIVO.
+E. Reactivar: permite habilitar nuevamente clientes desactivados.
+Los clientes registrados podrán ser seleccionados posteriormente en el módulo de ventas para asociarlos con las operaciones realizadas.
+
+
+4.3. MÓDULO DE EMPLEADOS
+Permite administrar la información del personal que trabaja en la empresa.
+
+Funciones principales:
+A. Registrar: permite ingresar nuevos empleados al sistema.
+B. Buscar: permite localizar empleados registrados.
+C. Modificar: permite actualizar sus datos personales y laborales.
+D. Desactivar: permite cambiar el estado del empleado a INACTIVO.
+E. Reactivar: permite habilitar nuevamente empleados desactivados.
+
+Durante el registro se debe asignar el cargo correspondiente:
+A. SUPERVISOR.
+B. VENDEDOR.
+C. ALMACENERO.
+Consideración: Registrar un empleado no significa que ya tenga acceso al aplicativo.
+Para ello, el administrador debe crear posteriormente su cuenta desde el módulo de usuarios.
+
+
+4.4. MÓDULO DE PRODUCTOS
+Permite administrar el catálogo de productos disponibles en la perfumería, incluyendo perfumes y accesorios.
+
+Funciones principales:
+A. Registrar: permite ingresar nuevos perfumes y accesorios al catálogo.
+B. Buscar: permite localizar productos registrados.
+C. Modificar: permite actualizar la información de los productos.
+D. Desactivar: permite cambiar el estado del producto a INACTIVO.
+E. Reactivar: permite habilitar nuevamente productos desactivados.
+Se puede consultar información como el nombre, precio, imagen, características y stock disponible.
+Consideración: Los productos que se encuentren en estado INACTIVO no estarán disponibles para ser seleccionados en nuevas compras o ventas.
+
+
+4.5. MÓDULO DE COMPRAS
+Permite registrar las adquisiciones de productos realizadas a los proveedores, controlando el ingreso de mercadería al negocio.
+Requisitos previos:
+A. Tener al menos un proveedor registrado y en estado ACTIVO.
+B. Tener productos previamente registrados y en estado ACTIVO.
+
+Procedimiento para registrar una compra:
+A. Ingresar al módulo de compras.
+B. Seleccionar un proveedor disponible.
+C. Agregar los productos que se desean adquirir.
+D. Indicar las cantidades y los precios de compra.
+E. Verificar los productos agregados y sus respectivos subtotales.
+F. Seleccionar el método de pago.
+G. Revisar la información y finalizar la compra.
+Al completar la operación, el sistema registra la compra y sus respectivos detalles. 
+Además, incrementa automáticamente el stock de los productos adquiridos.
+
+Consideraciones:
+A. Los proveedores inactivos no aparecen en la selección.
+B. Los productos inactivos no aparecen en la selección.
+C. El módulo no dispone de opciones para modificar o desactivar compras.
+D. Se puede consultar el detalle de cada compra y generar su documento en formato PDF.
+
+
+4.6. MÓDULO DE VENTAS
+Permite registrar las ventas realizadas a los clientes, controlando los productos vendidos, las cantidades y los métodos de pago.
+Requisitos previos:
+A. Tener clientes registrados en el sistema.
+B. Tener productos registrados y disponibles.
+C. Contar con stock suficiente para realizar la venta.
+
+Procedimiento para registrar una venta:
+A. Ingresar al módulo de ventas.
+B. Seleccionar el cliente correspondiente.
+C. Seleccionar al empleado encargado de realizar la operación.
+D. Agregar los productos solicitados.
+E. Indicar las cantidades correspondientes.
+F. Verificar los precios y el importe total.
+G. Seleccionar el método de pago.
+H. Revisar la información y finalizar la venta.
+Al completar la operación, el sistema registra la venta y sus respectivos detalles. Asimismo, 
+descuenta automáticamente del inventario las unidades vendidas.
+
+Consideraciones:
+A. No se pueden vender cantidades superiores al stock disponible.
+B. El módulo no dispone de opciones para modificar o desactivar ventas.
+C. Se puede consultar el detalle de cada venta y generar su documento en formato PDF.
+
+
+4.7. MÓDULO DE INVENTARIO
+Permite consultar las existencias de los productos registrados en el sistema. Su finalidad es 
+facilitar el control del stock y conocer la disponibilidad de los artículos.
+
+Información disponible:
+A. Productos registrados.
+B. Cantidades disponibles.
+C. Estado del stock.
+D. Productos con stock bajo.
+E. Productos agotados.
+Este módulo está destinado principalmente a la consulta de información y permite identificar los productos que necesitan reposición.
+
+
+4.8. MÓDULO DE USUARIOS
+Este módulo está destinado exclusivamente al administrador y permite gestionar las cuentas de acceso de los empleados.
+Procedimiento para crear un usuario:
+A. Ingresar al módulo de usuarios con una cuenta de administrador.
+B. Seleccionar la opción de registrar usuario.
+C. El sistema mostrará los empleados que todavía no tienen una cuenta de acceso.
+D. Seleccionar al empleado correspondiente.
+E. Ingresar el nombre de usuario y la contraseña.
+F. Verificar los datos ingresados.
+G. Presionar el botón Guardar para registrar la cuenta.
+
+Consideraciones:
+A. Primero debe existir un empleado registrado.
+B. Solamente se mostrarán los empleados que todavía no tengan un usuario asociado.
+C. Si todos los empleados ya cuentan con una cuenta, no habrá registros disponibles para crear nuevos usuarios.
+D. El cargo del empleado determina los módulos a los que tendrá acceso.
+E. Las contraseñas se almacenan utilizando jBCrypt para protegerlas mediante hash.
+
+
+5. OPERACIONES GENERALES
+Los módulos de mantenimiento de información permiten realizar diferentes operaciones sobre los registros:
+A. Registrar: incorpora nuevos datos a la base de datos.
+B. Buscar: permite localizar información previamente registrada.
+C. Modificar: actualiza los datos de un registro existente.
+D. Desactivar: cambia el estado de un registro a INACTIVO, evitando que pueda utilizarse en determinadas operaciones.
+E. Reactivar: permite habilitar nuevamente un registro que fue desactivado.
+Estas operaciones están disponibles en los módulos de proveedores, clientes, empleados y productos, 
+según las funcionalidades implementadas en cada uno.
+Los módulos de compras y ventas tienen un funcionamiento diferente, ya que registran operaciones 
+comerciales y permiten consultar sus respectivos detalles en PDF.
+
+6. DETALLES Y DOCUMENTOS PDF
+El sistema permite consultar los detalles de las compras y ventas registradas mediante la generación de documentos PDF.
+Estos documentos contienen información relacionada con la operación, permitiendo revisar los productos involucrados
+ y los datos correspondientes a cada transacción.
+
+Procedimiento para consultar los documentos PDF:
+A. Ingresar al módulo de compras o ventas, según la operación que se desea consultar.
+B. Localizar la operación registrada.
+C. Seleccionar la opción correspondiente para visualizar o generar su detalle.
+D. El sistema generará el documento en formato PDF para consultar la información de la operación.
+
+7. RECOMENDACIONES DE USO
+A. Verificar que la información ingresada sea correcta antes de guardar.
+B. Mantener actualizados los datos de clientes, proveedores y empleados.
+C. Registrar previamente los proveedores y productos antes de realizar compras.
+D. Registrar previamente los clientes y productos antes de realizar ventas.
+E. Comprobar el stock disponible antes de finalizar una venta.
+F. Consultar periódicamente el inventario para identificar productos agotados o con stock bajo.
+G. Mantener protegidas las credenciales de acceso.
+H. Utilizar el sistema de acuerdo con los permisos correspondientes al cargo asignado.
+
+
+8. CIERRE DE SESIÓN
+Para finalizar el uso del aplicativo, el usuario debe seleccionar la opción Cerrar.
