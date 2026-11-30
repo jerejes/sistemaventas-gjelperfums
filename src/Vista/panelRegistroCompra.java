@@ -350,8 +350,8 @@ public class panelRegistroCompra extends modelo.JdialogRedondeado {
             boolean registrado = daocomp.insertarCompra(compra);
             if (registrado) {
                 JOptionPane.showMessageDialog(this,"Compra registrada correctamente");
-                PanelCompra panel = (PanelCompra) SwingUtilities.getAncestorOfClass(PanelCompra.class, this);
                 dispose();
+                PanelCompra.tblgestioncompras.setModel(daocomp.comprasrealizadas(""));
             } 
             else 
             {

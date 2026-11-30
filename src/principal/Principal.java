@@ -18,6 +18,7 @@ public class Principal {
         }
         Login lg = new Login();
         lg.setLocationRelativeTo(null);
+        lg.setResizable(false);
         lg.setVisible(true);
         
      }

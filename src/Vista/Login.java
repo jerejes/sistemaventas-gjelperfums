@@ -1,5 +1,4 @@
 package Vista;
-
 import javax.swing.JOptionPane;
 import modelo.Usuario;
 import dao.UsuariDAO;
@@ -99,15 +98,15 @@ public class Login extends javax.swing.JFrame {
             return;
         }
         try {
-            
+
             Usuario us =usudao.validarusuario(usuario, clave);
-            if (us == null) 
+            if (us == null)
             {
                 JOptionPane.showMessageDialog(this, "Usuario o contraseña incorrectos",
-                        "Acceso denegado", JOptionPane.WARNING_MESSAGE);
+                    "Acceso denegado", JOptionPane.WARNING_MESSAGE);
                 return;
             }
-            
+
             seccion.iniciar(us);
             formGeneral form1 = new formGeneral(seccion.getUsuario());
             form1.setSize(1280, 1050);
@@ -115,11 +114,11 @@ public class Login extends javax.swing.JFrame {
             form1.setVisible(true);
             this.dispose();
         }
-        catch (SQLException e) 
+        catch (SQLException e)
         {
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "No se pudo conectar con la base de datos.",
-                    "Error", JOptionPane.ERROR_MESSAGE);
+                "Error", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btningresarActionPerformed
   

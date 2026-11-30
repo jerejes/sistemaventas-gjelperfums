@@ -11,6 +11,7 @@ import javax.swing.DefaultComboBoxModel;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import modelo.Empleado;
+import modelo.seccion;
 
 public class EmpleadoDao {
     private String siguienteSerie(Connection cn) throws SQLException {
@@ -320,26 +321,37 @@ public class EmpleadoDao {
 }
     public DefaultComboBoxModel<Empleado> listarEmpleados() {
         DefaultComboBoxModel<Empleado> modelo = new DefaultComboBoxModel<>();
+        
+        String numserieemp = seccion.getUsuario().getEmpleado().getNumserie();
 
-        String sql = "SELECT cod_empleado, nombre, apellido FROM RRHH.EMPLEADO "
-                + "WHERE estado = 'ACTIVO' AND cargo <> 'ADMINISTRADOR'";
-
+        String sql = "SELECT cod_empleado, nombre, apellido "
+                + "FROM RRHH.EMPLEADO "
+                + "WHERE estado = 'ACTIVO' AND num_serie = ?";
         try (Connection cn = conexion.getConnection(); 
-                Statement st = cn.createStatement(); 
-                ResultSet rs = st.executeQuery(sql)) {
-            while (rs.next()) {
-                Empleado e = new Empleado();
-
-                e.setCodPersona(rs.getInt("cod_empleado"));
-                e.setNombre(rs.getString("nombre"));
-                e.setApellido(rs.getString("apellido"));
-                modelo.addElement(e);
+             PreparedStatement ps = cn.prepareStatement(sql))
+        {
+        
+            ps.setString(1, numserieemp);
+            try(ResultSet rs = ps.executeQuery())
+            {
+                if (rs.next()) 
+                {
+                    Empleado e = new Empleado();
+                    e.setCodPersona(rs.getInt("cod_empleado"));
+                    e.setNombre(rs.getString("nombre"));
+                    e.setApellido(rs.getString("apellido"));
+                    modelo.addElement(e);
+                }
             }
-        } catch (SQLException ex) {
+        
+        }
+        catch (SQLException ex) 
+        {
             JOptionPane.showMessageDialog(null, "Error: " + ex.getMessage());
         }
-        return modelo;
+      return modelo;
     }
+
     
     public DefaultComboBoxModel<Empleado> listarSupervisores() {
         return listarSupervisores(0);

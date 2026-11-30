@@ -163,13 +163,12 @@ public class PanelCompra extends javax.swing.JPanel {
 
         add(jPanel6, java.awt.BorderLayout.LINE_START);
     }// </editor-fold>//GEN-END:initComponents
-
-        public void actualizarTabla() 
-        {
-        txtbuscarcompra.setText("");
-        tblgestioncompras.setModel(comdao.comprasrealizadas(""));
-        Estilo.aplicar(tblgestioncompras);
-         }
+    public void actualizarTabla() 
+    {
+    txtbuscarcompra.setText("");
+    tblgestioncompras.setModel(comdao.comprasrealizadas(""));
+    Estilo.aplicar(tblgestioncompras);
+    }
     public  javax.swing.ImageIcon icono(String ruta, int tam) 
     {
     java.awt.Image img = new javax.swing.ImageIcon(getClass().getResource(ruta)).getImage();
@@ -245,7 +244,7 @@ public class PanelCompra extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel6;
     private javax.swing.JPanel jPanel7;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable tblgestioncompras;
+    public static javax.swing.JTable tblgestioncompras;
     private javax.swing.JTextField txtbuscarcompra;
     // End of variables declaration//GEN-END:variables
 }

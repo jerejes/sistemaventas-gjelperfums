@@ -12,7 +12,6 @@ import org.openpdf.text.Chunk;
 import org.openpdf.text.Document;
 import org.openpdf.text.Element;
 import org.openpdf.text.Font;
-import org.openpdf.text.FontFactory;
 import org.openpdf.text.Paragraph;
 import org.openpdf.text.Phrase;
 import org.openpdf.text.Rectangle;
@@ -28,6 +27,7 @@ public class reportePDF {
     private static final Font fTotal = new Font(Font.HELVETICA, 13, Font.BOLD, OSCURO);
     private static final Font fNegrita = new Font(Font.HELVETICA, 11, Font.BOLD);
     private static final Font fNormal = new Font(Font.HELVETICA, 11);
+    private static final Font fAnulado = new Font(Font.HELVETICA, 11, Font.BOLD, ROJO);
     private static final Font fEnc = new Font(Font.HELVETICA, 11, Font.BOLD, Color.WHITE);
     private static final Font fFila = new Font(Font.HELVETICA, 10);
 
@@ -89,7 +89,7 @@ public class reportePDF {
 
             doc.add(titulo(titulo));
 
-            PdfPTable cab = new PdfPTable(new float[]{6f, 2f});
+            PdfPTable cab = new PdfPTable(new float[]{2f, 1f});
             cab.setWidthPercentage(100);
             cab.setSpacingAfter(15);
             agregarDato(cab, "N° Venta:", String.valueOf(venta.getNumserie()));
@@ -100,6 +100,9 @@ public class reportePDF {
             agregarDato(cab, "Vendedor:", venta.getEmpleado().getNombre() + " "
                     + venta.getEmpleado().getApellido());
             agregarDato(cab, "Tipo de pago:", venta.getTipoPago());
+            agregarDato(cab, "Estado:", venta.getEstado());
+            agregarDato(cab, "","");
+            
             doc.add(cab);
 
             doc.add(tablaVenta(venta.mostrar()));
@@ -181,7 +184,10 @@ public class reportePDF {
     private static void agregarDato(PdfPTable t, String etiqueta, String valor) {
         Phrase ph = new Phrase();
         ph.add(new Chunk(etiqueta + " ", fNegrita));
-        ph.add(new Chunk(valor == null ? "" : valor, fNormal));
+
+        Font fuenteValor = "ANULADO".equals(valor) ? fAnulado : fNormal;
+        ph.add(new Chunk(valor == null ? "" : valor, fuenteValor));
+
         PdfPCell c = new PdfPCell(ph);
         c.setBorder(Rectangle.NO_BORDER);
         c.setPaddingBottom(8);

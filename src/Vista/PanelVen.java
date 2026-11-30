@@ -21,6 +21,7 @@ public class PanelVen extends javax.swing.JPanel {
         txtbuscarventa.setText("");
         tblmostrarventas.setModel(ventdao.buscarVenta(""));
         Estilo.aplicar(tblmostrarventas);
+        btnanular.setText("Anular");
     }
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -143,6 +144,7 @@ public class PanelVen extends javax.swing.JPanel {
         btnanular.setForeground(new java.awt.Color(255, 255, 255));
         btnanular.setText("Anular");
         btnanular.setPreferredSize(new java.awt.Dimension(112, 39));
+        btnanular.addActionListener(this::btnanularActionPerformed);
         jPanel2.add(btnanular, java.awt.BorderLayout.LINE_END);
 
         add(jPanel2, java.awt.BorderLayout.PAGE_END);
@@ -203,13 +205,50 @@ public class PanelVen extends javax.swing.JPanel {
     }
     String numSerie = tblmostrarventas.getValueAt(fila, 0).toString();
 
-    Venta venta = new VentaDAO().detalle_Venta(numSerie);
+     Venta venta = ventdao.detalle_Venta(numSerie);
     if (venta == null) {
         JOptionPane.showMessageDialog(this, "No se pudo cargar la venta.");
         return;
     }
     reportePDF.generarVenta(venta, "BOLETA DE VENTA");
     }//GEN-LAST:event_btndetalleActionPerformed
+
+    private void btnanularActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnanularActionPerformed
+        int fila = tblmostrarventas.getSelectedRow();
+
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Seleccione una venta.");
+            return;
+        }
+
+        String numSerie = tblmostrarventas.getValueAt(fila, 0).toString();
+        String estado = tblmostrarventas.getValueAt(fila, 2).toString();
+
+        if (!estado.equals("COMPLETADO")) {
+            JOptionPane.showMessageDialog(this,
+                    "Esta venta ya está anulada o no se puede anular.");
+            return;
+        }
+
+        int opcion = JOptionPane.showConfirmDialog(
+                this,
+                "¿Está seguro de anular la venta " + numSerie + "?\n"
+                + "Se devolverá el stock de sus productos.",
+                "Confirmar anulación",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (opcion == JOptionPane.YES_OPTION) {
+
+            if (ventdao.anularVenta(numSerie)) {
+
+                JOptionPane.showMessageDialog(this, "Venta anulada correctamente.");
+                actualizarTabla();
+
+            }
+        }
+    }//GEN-LAST:event_btnanularActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -226,7 +265,7 @@ public class PanelVen extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel6;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable tblmostrarventas;
+    public static javax.swing.JTable tblmostrarventas;
     private javax.swing.JTextField txtbuscarventa;
     // End of variables declaration//GEN-END:variables
 }

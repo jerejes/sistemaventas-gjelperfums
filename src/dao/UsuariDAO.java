@@ -31,6 +31,7 @@ public class UsuariDAO
                     emp.setCodPersona(rs.getInt("cod_empleado"));
                     emp.setNombre(rs.getString("nombre_completo"));
                     emp.setCargo(rs.getString("cargo"));
+                    emp.setNumserie(rs.getString("num_serie"));
 
                     Usuario us = new Usuario();
                     us.setCodUsuario(rs.getInt("cod_usuario"));

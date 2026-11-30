@@ -307,10 +307,8 @@ public class JdialogRegistroVenta extends modelo.JdialogRedondeado {
             boolean registrado = daoVenta.insertar(venta);
             if (registrado) {
                 JOptionPane.showMessageDialog(this, "Venta registrada correctamente");
-                PanelVen panel = (PanelVen) SwingUtilities.getAncestorOfClass(
-                        PanelVen.class, this);
-
-              dispose();
+                PanelVen.tblmostrarventas.setModel(daoVenta.buscarVenta(""));
+                dispose();
             } else {
                 JOptionPane.showMessageDialog(this,"Error al registrar la venta","Error",
                JOptionPane.ERROR_MESSAGE);
@@ -342,37 +340,6 @@ public class JdialogRegistroVenta extends modelo.JdialogRedondeado {
                  "Producto eliminado correctamente");
      }
     }//GEN-LAST:event_btnquitarActionPerformed
-    public static void main(String args[]) {
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            @Override
-            public void run() {
-                JdialogRegistroVenta dialog = new JdialogRegistroVenta(new javax.swing.JFrame(), true);
-                dialog.addWindowListener(new java.awt.event.WindowAdapter() {
-                    @Override
-                    public void windowClosing(java.awt.event.WindowEvent e) {
-                        System.exit(0);
-                    }
-                });
-                dialog.setVisible(true);
-            }
-        });
-    }
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnagregar;
     private javax.swing.JButton btnfinalizarcom;
