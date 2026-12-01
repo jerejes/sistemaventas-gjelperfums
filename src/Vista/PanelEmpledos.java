@@ -83,9 +83,9 @@ public class PanelEmpledos extends javax.swing.JPanel {
         jPanel5.setBackground(new java.awt.Color(255, 255, 255));
         jPanel5.setPreferredSize(new java.awt.Dimension(1030, 80));
 
-        jLabel2.setFont(new java.awt.Font("Square721 Cn BT", 1, 18)); // NOI18N
+        jLabel2.setFont(new java.awt.Font("Verdana Pro Cond", 0, 13)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(0, 0, 0));
-        jLabel2.setText("Buscar");
+        jLabel2.setText(" Buscar Por Codigo | Numero de serie");
 
         txtbuscar.setBackground(new java.awt.Color(255, 255, 255));
         txtbuscar.setForeground(new java.awt.Color(0, 0, 0));

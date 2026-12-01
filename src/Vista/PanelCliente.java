@@ -117,9 +117,9 @@ public class PanelCliente extends javax.swing.JPanel {
         jLabel1.setForeground(new java.awt.Color(0, 102, 102));
         jLabel1.setText("GESTION DE CLIENTES");
 
-        jLabel2.setFont(new java.awt.Font("Square721 Cn BT", 1, 18)); // NOI18N
+        jLabel2.setFont(new java.awt.Font("Verdana Pro Cond", 0, 13)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(0, 0, 0));
-        jLabel2.setText("Buscar");
+        jLabel2.setText(" Buscar Por Codigo | Numero de serie");
 
         txtbuscarcliente.setBackground(new java.awt.Color(255, 255, 255));
         txtbuscarcliente.setForeground(new java.awt.Color(0, 0, 0));
@@ -191,7 +191,7 @@ public class PanelCliente extends javax.swing.JPanel {
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 595, Short.MAX_VALUE)
+            .addGap(0, 601, Short.MAX_VALUE)
         );
 
         add(jPanel3, java.awt.BorderLayout.LINE_START);

@@ -17,8 +17,10 @@ public class Principal {
             JOptionPane.showMessageDialog(null,"ERROR ");
         }
         Login lg = new Login();
-        lg.setLocationRelativeTo(null);
+        lg.setTitle("LOGIN");
         lg.setResizable(false);
+        lg.setSize(800,800);
+        lg.setLocationRelativeTo(null);
         lg.setVisible(true);
         
      }

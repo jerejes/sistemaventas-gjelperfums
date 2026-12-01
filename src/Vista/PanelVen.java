@@ -55,7 +55,7 @@ public class PanelVen extends javax.swing.JPanel {
         jPanel1.add(jLabel1, java.awt.BorderLayout.PAGE_START);
 
         jPanel3.setBackground(new java.awt.Color(255, 255, 255));
-        jPanel3.setPreferredSize(new java.awt.Dimension(500, 50));
+        jPanel3.setPreferredSize(new java.awt.Dimension(400, 10));
 
         btnbuscar.setBackground(new java.awt.Color(0, 102, 255));
         btnbuscar.setFont(new java.awt.Font("Segoe UI Symbol", 1, 14)); // NOI18N
@@ -63,7 +63,7 @@ public class PanelVen extends javax.swing.JPanel {
         btnbuscar.setText("Buscar ");
         btnbuscar.addActionListener(this::btnbuscarActionPerformed);
 
-        btndetalle.setBackground(new java.awt.Color(0, 0, 204));
+        btndetalle.setBackground(new java.awt.Color(255, 51, 102));
         btndetalle.setFont(new java.awt.Font("Segoe UI Symbol", 1, 14)); // NOI18N
         btndetalle.setForeground(new java.awt.Color(255, 255, 255));
         btndetalle.setText("Detalle");
@@ -81,18 +81,18 @@ public class PanelVen extends javax.swing.JPanel {
         jPanel3Layout.setHorizontalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
-                .addGap(87, 87, 87)
+                .addContainerGap()
                 .addComponent(btnbuscar, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btndetalle, javax.swing.GroupLayout.PREFERRED_SIZE, 128, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnagregar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(41, Short.MAX_VALUE))
+                .addComponent(btnagregar, javax.swing.GroupLayout.PREFERRED_SIZE, 129, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
-                .addContainerGap(25, Short.MAX_VALUE)
+                .addContainerGap(19, Short.MAX_VALUE)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnbuscar, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btndetalle, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -105,15 +105,15 @@ public class PanelVen extends javax.swing.JPanel {
         jPanel4.setBackground(new java.awt.Color(255, 255, 255));
         jPanel4.setLayout(new java.awt.BorderLayout());
 
-        jLabel2.setFont(new java.awt.Font("Square721 Cn BT", 1, 18)); // NOI18N
+        jLabel2.setFont(new java.awt.Font("Verdana Pro Cond", 0, 13)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(0, 0, 0));
-        jLabel2.setText(" Buscar");
+        jLabel2.setText("  Buscar Por Codigo | Numero de serie");
         jPanel4.add(jLabel2, java.awt.BorderLayout.PAGE_START);
 
         txtbuscarventa.setBackground(new java.awt.Color(255, 255, 255));
         txtbuscarventa.setForeground(new java.awt.Color(0, 0, 0));
-        txtbuscarventa.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)));
-        txtbuscarventa.setPreferredSize(new java.awt.Dimension(50, 50));
+        txtbuscarventa.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(204, 204, 204), 1, true));
+        txtbuscarventa.setPreferredSize(new java.awt.Dimension(100, 50));
         jPanel4.add(txtbuscarventa, java.awt.BorderLayout.CENTER);
 
         jPanel6.setBackground(new java.awt.Color(255, 255, 255));
@@ -175,7 +175,7 @@ public class PanelVen extends javax.swing.JPanel {
         );
         jPanel5Layout.setVerticalGroup(
             jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 594, Short.MAX_VALUE)
+            .addGap(0, 600, Short.MAX_VALUE)
         );
 
         add(jPanel5, java.awt.BorderLayout.LINE_START);

@@ -14,8 +14,8 @@ public class conexion {
 //       private static String usuario= " ";
         String conexionUrl = "jdbc:sqlserver://localhost:1433;"
                 + "databaseName=BD_GJELPERFUMS;"
-                + "user=sa;"
-                + "password=database;"
+                + "user=login_app;"
+                + "password=app1234;"
                 + "loginTimeout=30;"
                 + "encrypt=true;"
                 + "trustServerCertificate=true;";

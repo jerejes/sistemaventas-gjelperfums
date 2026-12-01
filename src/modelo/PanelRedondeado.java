@@ -6,7 +6,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import javax.swing.JPanel;
 public class PanelRedondeado extends JPanel {
-    private int radio = 20;
+    private int radio = 55;
 
     public PanelRedondeado() {
         setOpaque(false);
