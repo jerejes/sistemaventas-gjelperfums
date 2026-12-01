@@ -18,6 +18,8 @@ public class PanelCompra extends javax.swing.JPanel {
         btnEliminar.setIcon(icono("/imagenes/trash.png", 20));
         btnBuscarCompra.setIcon(icono("/imagenes/search.png", 20));
         btnNuevaCompra.setIcon(icono("/imagenes/plus.png", 30));
+        btndetalle.setIcon(icono("/imagenes/detalle.png", 20));
+
     }
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -59,7 +61,7 @@ public class PanelCompra extends javax.swing.JPanel {
         btnBuscarCompra.setFont(new java.awt.Font("Segoe UI Symbol", 1, 14)); // NOI18N
         btnBuscarCompra.setForeground(new java.awt.Color(255, 255, 255));
         btnBuscarCompra.setText("Buscar ");
-        btnBuscarCompra.setPreferredSize(new java.awt.Dimension(110, 26));
+        btnBuscarCompra.setPreferredSize(new java.awt.Dimension(115, 26));
         btnBuscarCompra.addActionListener(this::btnBuscarCompraActionPerformed);
         jPanel5.add(btnBuscarCompra, java.awt.BorderLayout.LINE_START);
 
@@ -68,27 +70,30 @@ public class PanelCompra extends javax.swing.JPanel {
         btnNuevaCompra.setForeground(new java.awt.Color(255, 255, 255));
         btnNuevaCompra.setText(" Compra");
         btnNuevaCompra.setMinimumSize(new java.awt.Dimension(142, 10));
-        btnNuevaCompra.setPreferredSize(new java.awt.Dimension(120, 12));
+        btnNuevaCompra.setPreferredSize(new java.awt.Dimension(130, 12));
         btnNuevaCompra.addActionListener(this::btnNuevaCompraActionPerformed);
         jPanel5.add(btnNuevaCompra, java.awt.BorderLayout.LINE_END);
 
+        btndetalle.setBackground(new java.awt.Color(255, 51, 102));
         btndetalle.setText("Detalle");
-        btndetalle.setPreferredSize(new java.awt.Dimension(100, 30));
+        btndetalle.setPreferredSize(new java.awt.Dimension(110, 30));
         btndetalle.addActionListener(this::btndetalleActionPerformed);
         jPanel5.add(btndetalle, java.awt.BorderLayout.CENTER);
 
         jPanel3.add(jPanel5, java.awt.BorderLayout.LINE_END);
 
         jLabel3.setBackground(new java.awt.Color(255, 255, 255));
+        jLabel3.setFont(new java.awt.Font("Verdana Pro Cond", 0, 13)); // NOI18N
         jLabel3.setForeground(new java.awt.Color(0, 0, 0));
-        jLabel3.setText("  Buscar Por Codigo");
+        jLabel3.setText("  Buscar Por Codigo | Numero de serie");
+        jLabel3.setToolTipText("");
         jLabel3.setMinimumSize(new java.awt.Dimension(200, 18));
         jPanel3.add(jLabel3, java.awt.BorderLayout.PAGE_START);
 
         txtbuscarcompra.setBackground(new java.awt.Color(255, 255, 255));
         txtbuscarcompra.setForeground(new java.awt.Color(0, 0, 0));
-        txtbuscarcompra.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)));
-        txtbuscarcompra.setPreferredSize(new java.awt.Dimension(30, 50));
+        txtbuscarcompra.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(204, 204, 204), 1, true));
+        txtbuscarcompra.setPreferredSize(new java.awt.Dimension(20, 50));
         txtbuscarcompra.addActionListener(this::txtbuscarcompraActionPerformed);
         jPanel3.add(txtbuscarcompra, java.awt.BorderLayout.CENTER);
 
@@ -158,7 +163,7 @@ public class PanelCompra extends javax.swing.JPanel {
         );
         jPanel6Layout.setVerticalGroup(
             jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 623, Short.MAX_VALUE)
+            .addGap(0, 624, Short.MAX_VALUE)
         );
 
         add(jPanel6, java.awt.BorderLayout.LINE_START);

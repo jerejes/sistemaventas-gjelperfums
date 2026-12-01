@@ -3,7 +3,7 @@ import javax.swing.JButton;
 import java.awt.*;
 
 public class BotonRedondeado extends JButton{
-      private int radio = 70;
+      private int radio = 40;
       public BotonRedondeado() 
       {
            setContentAreaFilled(false);
@@ -17,7 +17,7 @@ public class BotonRedondeado extends JButton{
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
         // fondo normal: el color del menú
-        g2.setColor(Color.black);
+        g2.setColor(Color.BLACK);
         g2.fillRect(0, 0, getWidth(), getHeight());
 
         // al pasar el mouse: rosa redondeado

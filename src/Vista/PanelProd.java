@@ -118,9 +118,9 @@ public class PanelProd extends javax.swing.JPanel {
         jPanel3.setBackground(new java.awt.Color(255, 255, 255));
         jPanel3.setLayout(new java.awt.BorderLayout());
 
-        jLabel2.setFont(new java.awt.Font("Square721 Cn BT", 1, 18)); // NOI18N
+        jLabel2.setFont(new java.awt.Font("Verdana Pro Cond", 0, 13)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(0, 0, 0));
-        jLabel2.setText(" Buscar:");
+        jLabel2.setText("  Buscar Por Codigo | Numero de serie");
         jPanel3.add(jLabel2, java.awt.BorderLayout.PAGE_START);
 
         txtbuscarprod.setBackground(new java.awt.Color(255, 255, 255));
@@ -140,7 +140,7 @@ public class PanelProd extends javax.swing.JPanel {
         );
         jPanel6Layout.setVerticalGroup(
             jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 100, Short.MAX_VALUE)
+            .addGap(0, 53, Short.MAX_VALUE)
         );
 
         jPanel3.add(jPanel6, java.awt.BorderLayout.LINE_START);

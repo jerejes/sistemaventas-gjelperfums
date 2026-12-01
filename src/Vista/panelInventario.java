@@ -25,9 +25,9 @@ public class panelInventario extends javax.swing.JPanel {
         setBackground(new java.awt.Color(255, 255, 255));
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        jLabel8.setFont(new java.awt.Font("Swis721 BlkCn BT", 0, 13)); // NOI18N
+        jLabel8.setFont(new java.awt.Font("Verdana Pro Cond", 0, 13)); // NOI18N
         jLabel8.setForeground(new java.awt.Color(0, 0, 0));
-        jLabel8.setText("Codigo del Producto:");
+        jLabel8.setText(" Buscar Por Codigo | Numero de serie");
         add(jLabel8, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 80, -1, -1));
 
         btnBuscarInv.setBackground(new java.awt.Color(0, 102, 204));

@@ -150,7 +150,7 @@ public class panelUsuarios extends javax.swing.JPanel {
         jPanel5.add(jPanel7, java.awt.BorderLayout.LINE_START);
 
         jLabel2.setBackground(new java.awt.Color(255, 255, 255));
-        jLabel2.setFont(new java.awt.Font("Verdana Pro Cond Semibold", 0, 13)); // NOI18N
+        jLabel2.setFont(new java.awt.Font("Verdana Pro Cond", 0, 13)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(0, 0, 0));
         jLabel2.setText("   Buscar por nombre de usuario");
         jLabel2.setOpaque(true);
